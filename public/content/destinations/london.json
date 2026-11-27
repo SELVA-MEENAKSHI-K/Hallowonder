@@ -1,0 +1,113 @@
+{
+  "destinationId": "london",
+  "country": "United Kingdom",
+  "countryCode": "GB",
+  "city": "London",
+  "latitude": 51.5074,
+  "longitude": -0.1278,
+  "tint": "#ff6b6b",
+  "celebrationKind": "halloween-tradition",
+  "celebrationKindNote": "Halloween is celebrated in the UK today, and some of its old customs, like souling and guising, come from Britain and Ireland.",
+  "festivalName": "Halloween and the old custom of souling",
+  "festivalDateInformation": {
+    "summary": "Halloween is on 31 October. The older custom of souling was linked to All Souls' Day on 2 November.",
+    "calendar": [
+      { "month": 10, "day": 31, "label": "Halloween (All Hallows' Eve)" },
+      { "month": 11, "day": 2, "label": "All Souls' Day, when souling happened long ago" }
+    ]
+  },
+  "culturalDescription": [
+    { "text": "In Britain and Ireland long ago, some people wore masks or disguises on this night. This practice was called guising, and it still echoes in the costumes children wear today.", "kind": "documented-practice", "sourceIds": ["britannica-trick"] },
+    { "text": "Souling was an old custom. People went from house to house around All Souls' Day, praying for the family's dead relatives and receiving small spiced soul cakes in return.", "kind": "documented-practice", "sourceIds": ["history-halloween"] },
+    { "text": "Today in London, Halloween means pumpkins in windows, costumes, parties and autumn evenings with warm street lights.", "kind": "documented-practice", "sourceIds": ["britannica-trick"] }
+  ],
+  "historicalContext": [
+    { "text": "Halloween grew from a mix of an old Celtic festival called Samhain and Christian days for remembering the dead, such as All Saints' Day and All Souls' Day.", "kind": "verified-fact", "sourceIds": ["britannica-samhain"] },
+    { "text": "Big Ben is the nickname of the Great Bell. The tower that holds it is called the Elizabeth Tower.", "kind": "verified-fact", "sourceIds": ["parliament-bigben"] }
+  ],
+  "cities": [
+    { "name": "London", "latitude": 51.5074, "longitude": -0.1278, "primary": true, "note": "London is the capital of the United Kingdom. Our story happens in a made-up autumn street inspired by it." },
+    { "name": "Edinburgh", "latitude": 55.9533, "longitude": -3.1883, "note": "Edinburgh is the capital of Scotland, in the north of the United Kingdom." }
+  ],
+  "narrative": {
+    "title": "Pippin and the Lamplight Walk",
+    "introduction": "It is a misty autumn evening in a London-inspired street. Red buses rumble past, leaves tumble down like confetti, and the lamp posts glow like tiny moons. Everyone is getting ready for Halloween.",
+    "contextIntro": "Before we explore, here are some real things people know about Halloween in Britain.",
+    "characterIntro": "A friendly ghost floats out from behind a lamp post and waves.",
+    "environmentIntro": "Look around the street. Tap the glowing sparkles to discover what is hiding in the scene.",
+    "discoveryIntro": "Some sparkles hold real facts, and some hold imaginary fun. The label will tell you which is which.",
+    "activityIntro": "Pippin has three ideas for things to do on this lovely evening. Choose one, or try them all.",
+    "conclusion": "As the clock tower chimes, Pippin gives you a lantern to take on your adventures. Halloween in Britain has many old stories, and today it is full of friendly fun. Thank you for visiting London!",
+    "characters": [
+      {
+        "id": "pippin", "name": "Pippin the Lamplight Ghost", "species": "ghost", "color": "#e9ecff", "accent": "#ff6b6b", "kind": "fictional-character",
+        "intro": "Pippin is an imaginary ghost made up for this story. They do not come from real history.",
+        "lines": [
+          "Hello, hello! I am Pippin, the lamplight ghost. I look after the street lamps on foggy evenings.",
+          "Did you know that long ago, people knocked on doors for soul cakes? That is a real old custom called souling!",
+          "I love a good costume. Even ghosts like to dress up. Do you like my scarf?",
+          "Come on, let us find out what is hiding in the street!"
+        ]
+      }
+    ]
+  },
+  "environmentAssetReferences": {
+    "sceneId": "london",
+    "palette": { "sky": "#2b2468", "fog": "#6c5fa8", "ground": "#58507a", "accent": "#ff6b6b", "light": "#ffd9a8" },
+    "ambient": "london",
+    "props": ["clock-tower", "double-decker", "street-lamp", "terrace-houses", "autumn-leaves", "pumpkins"]
+  },
+  "discoveries": [
+    { "id": "soul-cake", "label": "Soul cake", "emoji": "🍪", "position": [-1.6, 1.0, 1.9], "shape": "cake", "color": "#ffb35c",
+      "fact": { "text": "A soul cake is a small, round, spiced cake. In the old custom of souling, people received soul cakes in return for prayers.", "kind": "documented-practice", "sourceIds": ["history-halloween"] } },
+    { "id": "clock-tower", "label": "Clock tower", "emoji": "⏰", "position": [3.3, 3.1, -2.2], "shape": "clock", "color": "#ffd24a",
+      "fact": { "text": "The Elizabeth Tower is the clock tower at the Palace of Westminster. Its Great Bell is nicknamed Big Ben. In our scene, the tower is a friendly, Big Ben-inspired model.", "kind": "verified-fact", "sourceIds": ["parliament-bigben"] } },
+    { "id": "red-bus", "label": "Pumpkin delivery bus", "emoji": "🚌", "position": [-3.6, 1.7, 0.2], "shape": "gem", "color": "#ff6b6b",
+      "imaginary": "Imaginary fun: This red double-decker bus only delivers pumpkins and smiles! The driver is a cheerful pumpkin named Gus." },
+    { "id": "guising-mask", "label": "Guising mask", "emoji": "🎭", "position": [0.8, 1.2, 2.4], "shape": "star", "color": "#b9a4ff",
+      "fact": { "text": "Guising is an old practice of wearing disguises. Britannica says it still echoes in ghost and witch costumes today, though its original purpose is long forgotten.", "kind": "documented-practice", "sourceIds": ["britannica-trick"] } }
+  ],
+  "interactiveActivities": [
+    {
+      "id": "london-quiz", "type": "wonder-quiz", "title": "Wonder Quiz: Old Halloween Customs",
+      "instructions": "Choose an answer. There are no points and no wrong turns. Every answer teaches something!",
+      "successMessage": "You are a wonderful explorer of old customs!",
+      "config": { "questions": [
+        { "q": "What did people receive in the old custom of souling?", "options": [
+          { "text": "Small spiced soul cakes", "correct": true, "response": "Yes! People received soul cakes in return for praying for the family's loved ones." },
+          { "text": "Chocolate bars", "response": "Nice thinking! Sweets are part of Halloween today, but long ago the treat was a soul cake." },
+          { "text": "Flower crowns", "response": "Lovely idea! But in souling, the gift was a small spiced cake." } ],
+          "learn": "Souling is an old custom linked to All Souls' Day, 2 November.", "sourceIds": ["history-halloween"] },
+        { "q": "What is the Great Bell in London's Elizabeth Tower nicknamed?", "options": [
+          { "text": "Big Ben", "correct": true, "response": "Correct! Big Ben is the Great Bell inside the Elizabeth Tower." },
+          { "text": "Little Lantern", "response": "Cute name! The real nickname is Big Ben." },
+          { "text": "Grand Pumpkin", "response": "Ha! A fun idea. The real nickname is Big Ben." } ],
+          "learn": "People often call the whole tower Big Ben, but the name belongs to the bell.", "sourceIds": ["parliament-bigben"] }
+      ] }
+    },
+    {
+      "id": "london-lantern", "type": "lantern", "title": "Carve a Friendly Pumpkin Lantern",
+      "instructions": "Pick a colour and a happy face, then light your lantern. Nothing sharp, just digital magic.",
+      "successMessage": "Your lantern is glowing beautifully!",
+      "config": { "base": "pumpkin", "inspiredBy": "london", "note": "Pumpkin carving is a fun modern tradition. Your lantern can be saved to your Studio gallery." }
+    },
+    {
+      "id": "london-decorate", "type": "decorate", "title": "Decorate the Autumn Street",
+      "instructions": "Tap a decoration, then tap the street to place it. Make it as cosy as you like!",
+      "successMessage": "The street looks wonderfully welcoming!",
+      "config": { "theme": "london", "background": "linear-gradient(#3a2f7a,#6c5fa8 55%,#58507a 56%,#3f3860)", "items": [
+        { "id": "pumpkin", "emoji": "🎃", "label": "Pumpkin" },
+        { "id": "lamp", "emoji": "🏮", "label": "Lantern" },
+        { "id": "leaf", "emoji": "🍂", "label": "Autumn leaf" },
+        { "id": "bus", "emoji": "🚌", "label": "Red bus" },
+        { "id": "ghost", "emoji": "👻", "label": "Friendly ghost" },
+        { "id": "star", "emoji": "⭐", "label": "Star" } ] }
+    }
+  ],
+  "verifiedSources": [
+    { "id": "britannica-trick", "title": "Halloween, Samhain, Guising, Souling, & Facts", "publisher": "Encyclopaedia Britannica", "url": "https://www.britannica.com/topic/History-of-Trick-or-Treating" },
+    { "id": "britannica-samhain", "title": "Samhain", "publisher": "Encyclopaedia Britannica", "url": "https://www.britannica.com/topic/Samhain" },
+    { "id": "history-halloween", "title": "The History of Halloween", "publisher": "HISTORY UK", "url": "https://history.co.uk/article/the-history-of-halloween" },
+    { "id": "parliament-bigben", "title": "Big Ben and Elizabeth Tower", "publisher": "UK Parliament", "url": "https://www.parliament.uk/about/living-heritage/building/palace/big-ben/" }
+  ]
+}

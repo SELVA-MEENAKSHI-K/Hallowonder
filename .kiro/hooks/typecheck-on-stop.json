@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck when the agent finishes",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "npx tsc --noEmit"
+      },
+      "description": "Runs the TypeScript check after each agent run.",
+      "enabled": true
+    }
+  ]
+}

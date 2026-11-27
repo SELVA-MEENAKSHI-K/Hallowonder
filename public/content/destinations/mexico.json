@@ -1,0 +1,116 @@
+{
+  "destinationId": "mexico",
+  "country": "Mexico",
+  "countryCode": "MX",
+  "city": "Mexico City",
+  "latitude": 19.4326,
+  "longitude": -99.1332,
+  "tint": "#ffb300",
+  "celebrationKind": "distinct-festival",
+  "celebrationKindNote": "Día de Muertos is its own Mexican tradition with its own history and meaning. It is not Halloween and not a costume party. It is a time for remembering family with love.",
+  "festivalName": "Día de Muertos (Day of the Dead)",
+  "festivalDateInformation": {
+    "summary": "Día de Muertos is celebrated at the end of October and the beginning of November. Many families mark 1 and 2 November, and local customs vary.",
+    "calendar": [
+      { "month": 10, "day": 31, "endMonth": 11, "endDay": 2, "label": "Día de Muertos (end of October to early November; customs vary by community)" }
+    ]
+  },
+  "culturalDescription": [
+    { "text": "As practised by the indigenous communities of Mexico, Día de Muertos remembers the transitory return to Earth of deceased relatives and loved ones.", "kind": "verified-fact", "sourceIds": ["unesco-rl"] },
+    { "text": "It coincides with the maize harvest. People gather at cemeteries and in churches to leave flower petals, candles and offerings.", "kind": "verified-fact", "sourceIds": ["unesco-photo"] },
+    { "text": "An ofrenda is an altar of offerings to welcome loved ones home. Each family's ofrenda is different. Traditionally, it holds things like paper flowers and sugar skulls.", "kind": "documented-practice", "sourceIds": ["gac-ofrenda", "si-exhibit"] },
+    { "text": "The bright orange cempasúchil (marigold) is used on ofrendas. Its strong scent is said to guide the spirits of loved ones on their path.", "kind": "documented-practice", "sourceIds": ["gac-exhibit"] },
+    { "text": "Papel picado, intricately cut paper art, is used to decorate the altar.", "kind": "documented-practice", "sourceIds": ["si-folklife"] }
+  ],
+  "historicalContext": [
+    { "text": "UNESCO added the Indigenous festivity dedicated to the dead to its Representative List of the Intangible Cultural Heritage of Humanity in 2008, after Mexico's tradition was first proclaimed in 2003.", "kind": "verified-fact", "sourceIds": ["unesco-rl"] },
+    { "text": "The Smithsonian explains that Día de los Muertos celebrates the cycle of life and death. It has been observed in Latin America since before the arrival of the Spanish.", "kind": "verified-fact", "sourceIds": ["si-news"] }
+  ],
+  "cities": [
+    { "name": "Mexico City", "latitude": 19.4326, "longitude": -99.1332, "primary": true, "note": "Mexico City is the capital of Mexico. Our story takes place in an imaginary village square inspired by Día de Muertos decorations." },
+    { "name": "Oaxaca", "latitude": 17.0732, "longitude": -96.7266, "note": "Oaxaca is a city in southern Mexico." }
+  ],
+  "narrative": {
+    "title": "Cempa and the Golden Petal Path",
+    "introduction": "A warm evening in an imaginary Mexican village square. Strings of colourful paper flutter overhead, golden marigold petals make a path, and candles glow softly. Families are gathering to remember the people they love.",
+    "contextIntro": "Día de Muertos is a real tradition from Mexico, and this story respects it. It is not Halloween. It is about love and memory.",
+    "characterIntro": "A soft golden moth flutters over to you, wings glowing like candlelight.",
+    "environmentIntro": "Walk along the petal path. Tap the sparkles to learn about the decorations families use to remember loved ones.",
+    "discoveryIntro": "Every sparkle is labelled. Some are real traditions, and some are imaginary parts of our story.",
+    "activityIntro": "Cempa would love to help you make a gentle memory decoration. You can also take a short quiz.",
+    "conclusion": "Cempa's wings glow warmly. Día de Muertos teaches that love and memory can last, and that families can celebrate the people they love with flowers, food, music and stories. Thank you for visiting Mexico and for treating this tradition with care!",
+    "characters": [
+      {
+        "id": "cempa", "name": "Cempa the Marigold Moth", "species": "bat", "color": "#ffd24a", "accent": "#ff8a1f", "kind": "fictional-character",
+        "intro": "Cempa is an imaginary moth created for this story. Cempa is not part of the real tradition. Cempa just loves flowers and family stories!",
+        "lines": [
+          "Hello, friend. I'm Cempa. My name comes from cempasúchil, the golden marigold.",
+          "In Mexico, families remember loved ones during Día de Muertos. They make altars called ofrendas with flowers, candles and favourite foods.",
+          "This is a different celebration from Halloween. It is about remembering the people we love, with warmth and happiness.",
+          "Come, follow the golden petals. They will show you the way!"
+        ]
+      }
+    ]
+  },
+  "environmentAssetReferences": {
+    "sceneId": "mexico",
+    "palette": { "sky": "#2a1b6e", "fog": "#9a4f8a", "ground": "#c97a3d", "accent": "#ffb300", "light": "#ffd08a" },
+    "ambient": "mexico",
+    "props": ["papel-picado", "marigold-path", "ofrenda-altar", "candles", "adobe-houses", "church-tower"]
+  },
+  "discoveries": [
+    { "id": "marigold", "label": "Cempasúchil marigolds", "emoji": "🏵️", "position": [-1.8, 0.8, 1.9], "shape": "flower", "color": "#ffb300",
+      "fact": { "text": "The distinctive aroma of the cempasúchil flowers is said to guide the spirits of loved ones on their path. Petals are often arranged in paths.", "kind": "documented-practice", "sourceIds": ["gac-exhibit"] } },
+    { "id": "papel-picado", "label": "Papel picado", "emoji": "🎏", "position": [0.2, 3.0, 1.0], "shape": "star", "color": "#ff7bb8",
+      "fact": { "text": "Papel picado is cut-paper art that decorates the altar. When it flutters in the breeze, it is a bright, joyful decoration.", "kind": "documented-practice", "sourceIds": ["si-folklife"] } },
+    { "id": "ofrenda", "label": "The ofrenda (altar)", "emoji": "🕯️", "position": [3.0, 1.6, -1.2], "shape": "lantern", "color": "#ffd08a",
+      "fact": { "text": "Ofrenda means offering. Families make an ofrenda to welcome loved ones home, and every ofrenda is a bit different.", "kind": "documented-practice", "sourceIds": ["gac-ofrenda"] } },
+    { "id": "sugar-skull", "label": "Sugar skull art", "emoji": "🍬", "position": [-3.3, 1.6, -0.7], "shape": "gem", "color": "#ff9bd8",
+      "fact": { "text": "Colourful sugar skulls are one of the offerings that can decorate an ofrenda. They are cheerful art, not something to be afraid of.", "kind": "documented-practice", "sourceIds": ["si-exhibit"] } }
+  ],
+  "interactiveActivities": [
+    {
+      "id": "mexico-quiz", "type": "wonder-quiz", "title": "Wonder Quiz: Remembering with Love",
+      "instructions": "Pick an answer. Every choice helps you learn more about this beautiful tradition.",
+      "successMessage": "You learned about Día de Muertos with respect and care!",
+      "config": { "questions": [
+        { "q": "What is Día de Muertos mainly about?", "options": [
+          { "text": "Remembering and celebrating loved ones", "correct": true, "response": "Yes! Families remember relatives and loved ones with flowers, candles and offerings." },
+          { "text": "Dressing up in costumes for treats", "response": "Good question! That is more like Halloween. Día de Muertos is a separate tradition about remembering loved ones." },
+          { "text": "A harvest sports game", "response": "It does coincide with the maize harvest, but it is about remembering loved ones." } ],
+          "learn": "UNESCO recognises it as Intangible Cultural Heritage of Humanity.", "sourceIds": ["unesco-rl"] },
+        { "q": "What is an ofrenda?", "options": [
+          { "text": "An altar of offerings that welcomes loved ones home", "correct": true, "response": "Correct! Ofrenda means offering." },
+          { "text": "A kind of lantern parade", "response": "Nice try! An ofrenda is an altar with offerings." },
+          { "text": "A type of bread", "response": "Special bread can be part of an ofrenda, but the ofrenda itself is the whole altar." } ],
+          "learn": "Each family's ofrenda is a little different.", "sourceIds": ["gac-ofrenda"] }
+      ] }
+    },
+    {
+      "id": "mexico-remember", "type": "remember", "title": "Create a Memory Decoration",
+      "instructions": "Think of someone you love, in your family, a friend, a pet, or even an imaginary friend. Decorate a little space for them, then write a warm memory.",
+      "successMessage": "What a thoughtful and loving memory decoration!",
+      "config": {
+        "prompt": "Who would you like to remember with love? (Use a first name or a word like Grandma. Please don't include a surname or contact details.)",
+        "background": "linear-gradient(#3a237a,#8a4f8a 50%,#c97a3d 51%,#8e4f2a)",
+        "items": [
+          { "id": "marigold", "emoji": "🏵️", "label": "Marigold" },
+          { "id": "candle", "emoji": "🕯️", "label": "Candle" },
+          { "id": "paper", "emoji": "🎏", "label": "Papel picado" },
+          { "id": "bread", "emoji": "🍞", "label": "Sweet bread" },
+          { "id": "heart", "emoji": "💖", "label": "Heart" },
+          { "id": "butterfly", "emoji": "🦋", "label": "Butterfly" }
+        ]
+      }
+    }
+  ],
+  "verifiedSources": [
+    { "id": "unesco-rl", "title": "Indigenous festivity dedicated to the dead", "publisher": "UNESCO Intangible Cultural Heritage", "url": "https://ich.unesco.org/en/RL/00054" },
+    { "id": "unesco-photo", "title": "Indigenous festivity dedicated to the dead (photo caption)", "publisher": "UNESCO Intangible Cultural Heritage", "url": "https://ich.unesco.org/fr/-00973?photoID=00200" },
+    { "id": "gac-ofrenda", "title": "El significado del altar u ofrenda", "publisher": "Google Arts & Culture", "url": "https://artsandculture.google.com/story/el-significado-del-altar-u-ofrenda/_QUBc67lRPvBIQ?hl=es-419" },
+    { "id": "gac-exhibit", "title": "The Ofrenda of Day of the Dead", "publisher": "Google Arts & Culture", "url": "https://artsandculture.google.com/exhibit/XQKSp6xep2BvIA" },
+    { "id": "si-exhibit", "title": "Mixing Old and New", "publisher": "Smithsonian Exhibits", "url": "https://exhibits.si.edu/mixing-old-and-new/" },
+    { "id": "si-folklife", "title": "Altered Altars: The Changing Traditions of Día de los Muertos", "publisher": "Smithsonian Folklife Magazine", "url": "https://folklife.si.edu/magazine/altered-altars-changing-traditions-dia-de-los-muertos" },
+    { "id": "si-news", "title": "National Museum of the American Indian Marks Day of the Dead", "publisher": "Smithsonian Institution", "url": "https://www.si.edu/newsdesk/releases/national-museum-american-indian-marks-day-dead-two-day-celebration" }
+  ]
+}

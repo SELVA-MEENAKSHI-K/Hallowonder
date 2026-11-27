@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pumpkin: #ff8a1f;
+  --color-pumpkin-deep: #c85f00;
+  --color-lavender: #b9a4ff;
+  --color-violet: #7c4dff;
+  --color-violet-deep: #3a2a8c;
+  --color-gold: #ffd24a;
+  --color-pink: #ffb3d1;
+  --color-mint: #8fe3c0;
+  --color-sky-night: #1c1450; /* sky backgrounds only */
+  --color-cream: #fff8ee;
+  --color-ink: #2a1b5e;
+  --font-display: "Baloo 2", "Fredoka", ui-rounded, "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --font-body: ui-rounded, "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  --animate-floaty: floaty 5s ease-in-out infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+:root {
+  --page-bg: radial-gradient(1200px 700px at 20% -10%, #7c4dff55, transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, #ff8a1f33, transparent 55%),
+    linear-gradient(180deg, #3a2a8c 0%, #4c2fa8 45%, #5b3bbd 100%);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: #fff;
+  background: var(--page-bg) fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; }
+#root { min-height: 100vh; }
+
+/* Accessible focus ring everywhere */
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; border-radius: 10px; }
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--color-gold); color: var(--color-ink); padding: 10px 16px; border-radius: 12px; font-weight: 700; transition: top .2s; }
+.skip-link:focus { top: 12px; }
+
+/* Panels */
+.glass { background: rgba(38, 22, 104, 0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.22); border-radius: 28px; box-shadow: 0 10px 40px rgba(18, 8, 70, .35); }
+.panel { background: var(--color-cream); color: var(--color-ink); border-radius: 24px; box-shadow: 0 8px 24px rgba(18, 8, 70, .25); }
+.panel p, .panel li { color: #3b2c75; }
+.panel-soft { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 20px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .65rem 1.3rem; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; cursor: pointer; border: 2px solid transparent; transition: transform .15s, box-shadow .15s, background .15s; text-decoration: none; user-select: none; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-primary { background: linear-gradient(180deg, #ffb35c, #ff8a1f); color: #3a1a00; box-shadow: 0 6px 0 #c85f00, 0 12px 24px rgba(255,138,31,.35); }
+.btn-primary:active { box-shadow: 0 2px 0 #c85f00; transform: translateY(4px); }
+.btn-secondary { background: #e7defd; color: #2a1b5e; box-shadow: 0 5px 0 #a794e6; }
+.btn-ghost { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.35); }
+.btn-ghost:hover { background: rgba(255,255,255,.24); }
+.btn-danger { background: #ffe1e1; color: #7a1010; box-shadow: 0 5px 0 #e4a3a3; }
+.btn-sm { min-height: 44px; padding: .4rem .95rem; font-size: .95rem; }
+.btn-icon { min-width: 48px; padding: .5rem; }
+
+/* Form controls (light panels) */
+.field { width: 100%; min-height: 48px; padding: .6rem .9rem; border-radius: 16px; border: 2px solid #cdbff7; background: #fff; color: var(--color-ink); font-size: 1rem; font-family: inherit; }
+.field:focus { border-color: var(--color-violet); outline: 3px solid #ffd24a88; }
+.field::placeholder { color: #7b6ca8; }
+.label { display: block; font-weight: 700; font-family: var(--font-display); color: var(--color-ink); margin-bottom: .3rem; }
+
+.chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .35rem .9rem; border-radius: 999px; border: 2px solid #cdbff7; background: #fff; color: var(--color-ink); font-weight: 600; cursor: pointer; transition: all .15s; }
+.chip:hover { border-color: var(--color-violet); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-violet); border-color: var(--color-violet); color: #fff; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #cdbff7; cursor: pointer; transition: transform .15s; }
+.swatch:hover { transform: scale(1.1); }
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 4px var(--color-violet); transform: scale(1.1); }
+
+.text-shadow-glow { text-shadow: 0 2px 18px rgba(255, 210, 74, .55); }
+.scroll-hide::-webkit-scrollbar { display: none; }
+.scroll-hide { scrollbar-width: none; }
+
+.shimmer { background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.28), rgba(255,255,255,.06)); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+
+/* Calm motion: user setting or OS preference */
+.calm *, .calm *::before, .calm *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* MapLibre overrides */
+.maplibregl-ctrl button { min-width: 40px; min-height: 40px; }
+.maplibregl-popup-content { border-radius: 14px; color: var(--color-ink); font-family: var(--font-body); }
+
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }

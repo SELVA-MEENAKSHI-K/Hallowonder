@@ -1,0 +1,103 @@
+{
+  "destinationId": "dublin",
+  "country": "Ireland",
+  "countryCode": "IE",
+  "city": "Dublin",
+  "latitude": 53.3498,
+  "longitude": -6.2603,
+  "tint": "#2fbf8f",
+  "celebrationKind": "historical-festival",
+  "celebrationKindNote": "Samhain was an ancient Gaelic festival. Modern Halloween developed partly from it, but Samhain and Halloween are not exactly the same thing.",
+  "festivalName": "Samhain, the ancient Gaelic festival",
+  "festivalDateInformation": {
+    "summary": "Samhain is traditionally marked around 31 October and 1 November, at the start of winter.",
+    "calendar": [
+      { "month": 10, "day": 31, "endMonth": 11, "endDay": 1, "label": "Samhain (traditional dates, evening to evening)" }
+    ]
+  },
+  "culturalDescription": [
+    { "text": "In old Ireland the year turned on four big seasonal festivals: Imbolc, Bealtaine, Lughnasa and Samhain. Samhain marked the start of winter, when the harvest was in and there was time for feasting.", "kind": "verified-fact", "sourceIds": ["irishtimes-menu"] },
+    { "text": "Long before pumpkins, people in Ireland carved faces into turnips and carried them or placed them outside homes. They were lanterns for the dark season.", "kind": "documented-practice", "sourceIds": ["ireland-traditions"] },
+    { "text": "Irish Halloween customs include games, fruit and nuts as festive food, and a fruity bread called barmbrack. Disguise, pranks and fortune-telling games were part of the tradition too.", "kind": "documented-practice", "sourceIds": ["museum-ie"] }
+  ],
+  "historicalContext": [
+    { "text": "Samhain was celebrated in early medieval Ireland and across Britain. Britannica says it may have been observed as a new-year festival, although the evidence is not conclusive.", "kind": "verified-fact", "sourceIds": ["britannica-samhain"] },
+    { "text": "Halloween developed from a mix of Samhain and Christian holidays for remembering the dead, such as All Saints' Day and All Souls' Day. Historians are not sure which traditions came from which source.", "kind": "verified-fact", "sourceIds": ["britannica-samhain"] },
+    { "text": "Many traditions, including trick-or-treating, big community bonfires and pumpkin carving, are described by Tourism Ireland as having begun with Samhain.", "kind": "documented-practice", "sourceIds": ["ireland-home"] }
+  ],
+  "cities": [
+    { "name": "Dublin", "latitude": 53.3498, "longitude": -6.2603, "primary": true, "note": "Dublin is the capital of Ireland. Our story takes place in an imaginary countryside near it." },
+    { "name": "Cork", "latitude": 51.8985, "longitude": -8.4756, "note": "Cork is a city on the south coast of Ireland." }
+  ],
+  "narrative": {
+    "title": "Glim and the Turnip Lanterns",
+    "introduction": "Rolling green hills, golden trees and a path lit by bobbing lanterns. In this imaginary Irish countryside near Dublin, it is the end of harvest and everyone is gathering to welcome the colder months together.",
+    "contextIntro": "This is a real story about how Halloween began to take shape. Look for the labels that show what is verified and what is imaginary.",
+    "characterIntro": "A small glowing lantern floats up to you and wiggles hello.",
+    "environmentIntro": "Walk along the lantern path and tap the sparkles to discover what is hiding in the hills.",
+    "discoveryIntro": "Some discoveries are real traditions. Some are imaginary fun from our story.",
+    "activityIntro": "Glim has a few gentle activities. Choose any you like.",
+    "conclusion": "Glim's lantern shines at the end of the path. Long ago, communities came together at the turn of the season to share food, light and stories. The same spirit of togetherness lives on today. Thank you for visiting Ireland!",
+    "characters": [
+      {
+        "id": "glim", "name": "Glim the Turnip Lantern", "species": "pumpkin", "color": "#d9f2a8", "accent": "#2fbf8f", "kind": "fictional-character",
+        "intro": "Glim is an imaginary character created for this story, inspired by real turnip lanterns.",
+        "lines": [
+          "Hello! I am Glim, a little turnip lantern. I know, I look like a pumpkin, but turnips were here first!",
+          "Long ago, people carved faces into turnips for lanterns. It was much harder than carving a pumpkin.",
+          "Samhain was a time to gather together. Families and neighbours came to share food and light.",
+          "Come along. The lantern path is just over this hill!"
+        ]
+      }
+    ]
+  },
+  "environmentAssetReferences": {
+    "sceneId": "dublin",
+    "palette": { "sky": "#223a7a", "fog": "#5c9a8c", "ground": "#4f9d5a", "accent": "#2fbf8f", "light": "#f4ffd0" },
+    "ambient": "dublin",
+    "props": ["rolling-hills", "round-tower", "stone-wall", "turnip-lanterns", "bonfire-glow", "autumn-trees"]
+  },
+  "discoveries": [
+    { "id": "turnip-lantern", "label": "Turnip lantern", "emoji": "🏮", "position": [-1.8, 1.0, 1.8], "shape": "lantern", "color": "#d9f2a8",
+      "fact": { "text": "Before pumpkins, people in Ireland hollowed out turnips, carved faces and placed them outside homes as lanterns for the dark season.", "kind": "documented-practice", "sourceIds": ["ireland-traditions"] } },
+    { "id": "barmbrack", "label": "Barmbrack", "emoji": "🍞", "position": [1.2, 0.9, 2.3], "shape": "cake", "color": "#c98b4a",
+      "fact": { "text": "Barmbrack is a fruity Irish bread eaten at Halloween. Tokens were once baked into it for fortune-telling games.", "kind": "documented-practice", "sourceIds": ["museum-ie", "irishcentral-feile"] } },
+    { "id": "community-fire", "label": "Community bonfire glow", "emoji": "🔥", "position": [3.2, 1.5, -1.2], "shape": "star", "color": "#ffb35c",
+      "fact": { "text": "Large communal bonfires are described as a Samhain tradition. In our scene the fire is a calm, warm glow far from the path.", "kind": "documented-practice", "sourceIds": ["ireland-home"] } },
+    { "id": "friendly-puca", "label": "A friendly púca", "emoji": "🐴", "position": [-3.4, 1.8, -0.8], "shape": "gem", "color": "#b9a4ff",
+      "imaginary": "Imaginary fun: In our story, a púca is a shy, shimmering pony who loves to hear laughter. (In old Irish folklore the púca is a shape-shifting spirit. This friendly version is made up for Hallowonder.)" }
+  ],
+  "interactiveActivities": [
+    {
+      "id": "dublin-quiz", "type": "wonder-quiz", "title": "Wonder Quiz: Samhain and Halloween",
+      "instructions": "Pick an answer. Every choice helps you learn something new.",
+      "successMessage": "You understand how old traditions travel through time!",
+      "config": { "questions": [
+        { "q": "What did people in Ireland carve into lanterns before pumpkins?", "options": [
+          { "text": "Turnips", "correct": true, "response": "Yes! Turnips were hollowed out, carved and lit as lanterns." },
+          { "text": "Watermelons", "response": "Fun guess! In Ireland, it was turnips." },
+          { "text": "Apples", "response": "Apples are used in Halloween games, but lanterns were carved from turnips." } ],
+          "learn": "Pumpkins became the favourite later, especially in North America.", "sourceIds": ["ireland-traditions", "britannica-samhain"] },
+        { "q": "What season did Samhain mark the start of?", "options": [
+          { "text": "Winter", "correct": true, "response": "Correct! Samhain marked the end of summer and the beginning of winter." },
+          { "text": "Spring", "response": "Good thinking! Spring was Imbolc. Samhain was the start of winter." },
+          { "text": "Summer", "response": "Close! Summer was Bealtaine. Samhain marked the end of summer." } ],
+          "learn": "The old Irish year had four seasonal festivals: Imbolc, Bealtaine, Lughnasa and Samhain.", "sourceIds": ["irishtimes-menu"] }
+      ] }
+    },
+    {
+      "id": "dublin-lantern", "type": "lantern", "title": "Make a Turnip Lantern",
+      "instructions": "Choose a face for your turnip lantern, then light it up!",
+      "successMessage": "Your turnip lantern shines like the old ones!",
+      "config": { "base": "turnip", "inspiredBy": "dublin", "note": "Turnip lanterns were harder to carve than pumpkins, which is why many people loved pumpkins when they arrived." }
+    }
+  ],
+  "verifiedSources": [
+    { "id": "britannica-samhain", "title": "Samhain", "publisher": "Encyclopaedia Britannica", "url": "https://www.britannica.com/topic/Samhain" },
+    { "id": "ireland-traditions", "title": "6 Halloween traditions that come from Ireland's Samhain festival", "publisher": "Tourism Ireland (ireland.ie)", "url": "https://www.ireland.ie/en/halloween/6-halloween-traditions-that-come-from-irelands-samhain-festival/" },
+    { "id": "ireland-home", "title": "Ireland: The Home of Halloween", "publisher": "Tourism Ireland (ireland.ie)", "url": "https://www.ireland.ie/en/halloween/" },
+    { "id": "museum-ie", "title": "Ghost turnips, the púca, fortune-telling and more: how our ancestors inspire our Hallowe'en", "publisher": "National Museum of Ireland", "url": "https://www.museum.ie/en-IE/News/2023/Ghost-turnips,-pucas,-fortune-telling-and-evil-abd" },
+    { "id": "irishtimes-menu", "title": "The original Irish Halloween menu", "publisher": "The Irish Times", "url": "https://www.irishtimes.com/food/2026/10/30/the-original-irish-halloween-menu-put-down-the-plastic-and-pull-up-a-cabbage/" },
+    { "id": "irishcentral-feile", "title": "How Féile na Marbh became Halloween", "publisher": "IrishCentral", "url": "https://www.irishcentral.com/roots/history/feile-na-marbh-halloween" }
+  ]
+}

@@ -1,0 +1,32 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+*.log
+.logs
+.DS_Store
+coverage
+e2e-screens
+
+# Environment files and secrets (the empty template stays tracked)
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*credentials*.json
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.firebase/
+.npmrc
+.netrc
+
+# Temporary and generated files
+*.tsbuildinfo
+npm-debug.log*
+*.tmp

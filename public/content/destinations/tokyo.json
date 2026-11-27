@@ -1,0 +1,99 @@
+{
+  "destinationId": "tokyo",
+  "country": "Japan",
+  "countryCode": "JP",
+  "city": "Tokyo",
+  "latitude": 35.6762,
+  "longitude": 139.6503,
+  "tint": "#4aa8ff",
+  "celebrationKind": "local-adaptation",
+  "celebrationKindNote": "Halloween is not an old Japanese tradition. In Japan it grew in recent decades as a creative, costume-focused celebration that people made their own.",
+  "festivalName": "Creative Halloween: parades and costume events",
+  "festivalDateInformation": {
+    "summary": "Halloween is on 31 October. Many Japanese cities hold costume events around that time, and the dates change each year, so check the organisers' websites.",
+    "calendar": [
+      { "month": 10, "day": 31, "label": "Halloween (events happen around this date)" }
+    ]
+  },
+  "culturalDescription": [
+    { "text": "Kawasaki, a city next to Tokyo, has held a big Halloween event since 1997. The city says it began as a way to share the energy and charm of Kawasaki with the whole country.", "kind": "verified-fact", "sourceIds": ["kawasaki-city", "kawasaki-about"] },
+    { "text": "When the Kawasaki event began, Halloween was still unfamiliar to many people in Japan. Today costume parades and creative costume making are a big part of it.", "kind": "documented-practice", "sourceIds": ["kawasaki-about", "unseen-japan"] }
+  ],
+  "historicalContext": [
+    { "text": "A Harajuku toy shop called Kiddy Land is said to have held one of Japan's first Halloween events in the 1970s, a costume parade for children and families.", "kind": "documented-practice", "sourceIds": ["tokyotreat"] },
+    { "text": "In 1997, both the Kawasaki Halloween Parade and Tokyo Disney's first Halloween event started. Tokyo Disney held its first Halloween parade in 2000.", "kind": "documented-practice", "sourceIds": ["unseen-japan"] }
+  ],
+  "cities": [
+    { "name": "Tokyo", "latitude": 35.6762, "longitude": 139.6503, "primary": true, "note": "Tokyo is the capital of Japan. Our story takes place on an imaginary, glowing city street inspired by it." },
+    { "name": "Kawasaki", "latitude": 35.5308, "longitude": 139.7029, "note": "Kawasaki is a city next to Tokyo that holds a large Halloween event each year.", "sourceIds": ["kawasaki-city"] }
+  ],
+  "narrative": {
+    "title": "Pomo and the Costume Lights",
+    "introduction": "Night falls on an imaginary city street inspired by Tokyo. Lantern strings glow in pink and blue, tall buildings twinkle, and golden leaves drift past colourful shop windows. A costume parade is about to begin.",
+    "contextIntro": "Halloween in Japan is a modern celebration that people shaped in their own creative way. Here is what we know about how it grew.",
+    "characterIntro": "A pink cloud in a party hat bounces up and sparkles at you.",
+    "environmentIntro": "Stroll down the glowing street. Tap the sparkles to discover what makes costume events so special.",
+    "discoveryIntro": "Labels show which discoveries are verified facts and which are imaginary fun.",
+    "activityIntro": "Pomo is a costume fan. Choose a design activity or a quick quiz.",
+    "conclusion": "Pomo twirls in a rainbow costume. In Japan, people took a celebration from far away and made it their own with imagination and creativity. Many cultures share and reshape celebrations, and that's how traditions grow. Thank you for visiting Tokyo!",
+    "characters": [
+      {
+        "id": "pomo", "name": "Pomo the Neon Cloud", "species": "cloud", "color": "#ffb3d1", "accent": "#4aa8ff", "kind": "fictional-character",
+        "intro": "Pomo is an imaginary cloud made up for this story. Pomo is not a real character from Japanese culture.",
+        "lines": [
+          "Sparkle-sparkle! I'm Pomo. I change outfits ten times a day!",
+          "Halloween isn't an old tradition in Japan. People there made it their own, with parades and very creative costumes.",
+          "Kawasaki, a city beside Tokyo, has held a big Halloween event since 1997.",
+          "Want to design a costume? Let's go!"
+        ]
+      }
+    ]
+  },
+  "environmentAssetReferences": {
+    "sceneId": "tokyo",
+    "palette": { "sky": "#1b1a5e", "fog": "#6b5bd6", "ground": "#4a4a78", "accent": "#4aa8ff", "light": "#ffd0f0" },
+    "ambient": "tokyo",
+    "props": ["tall-buildings", "lantern-strings", "neon-signs", "ginkgo-trees", "costume-stage", "crossing-stripes"]
+  },
+  "discoveries": [
+    { "id": "kawasaki-parade", "label": "Kawasaki parade", "emoji": "🎊", "position": [-1.8, 1.1, 1.9], "shape": "star", "color": "#ff7bb8",
+      "fact": { "text": "The city of Kawasaki has held a Halloween event around Kawasaki Station since 1997.", "kind": "verified-fact", "sourceIds": ["kawasaki-city"] } },
+    { "id": "kiddy-land", "label": "Toy-shop parade", "emoji": "🧸", "position": [1.3, 1.0, 2.3], "shape": "gem", "color": "#ffd24a",
+      "fact": { "text": "A toy shop in Harajuku, Kiddy Land, is said to have held one of the first Halloween parades in Japan, in the 1970s.", "kind": "documented-practice", "sourceIds": ["tokyotreat"] } },
+    { "id": "lantern-string", "label": "Glowing lantern string", "emoji": "🏮", "position": [3.3, 2.8, -1.0], "shape": "lantern", "color": "#4aa8ff",
+      "imaginary": "Imaginary fun: These lanterns change colour whenever somebody laughs. Try giggling!" },
+    { "id": "costume-stage", "label": "Costume stage", "emoji": "🎭", "position": [-3.3, 1.5, -0.7], "shape": "note", "color": "#b9a4ff",
+      "imaginary": "Imaginary fun: Everyone is allowed to take the stage, including cloud sprites, pumpkins and you!" }
+  ],
+  "interactiveActivities": [
+    {
+      "id": "tokyo-quiz", "type": "wonder-quiz", "title": "Wonder Quiz: How Halloween Travelled",
+      "instructions": "Choose an answer. All answers help you learn something.",
+      "successMessage": "You discovered how celebrations travel and change!",
+      "config": { "questions": [
+        { "q": "In Japan, how did Halloween become popular?", "options": [
+          { "text": "Through parades, costume events and creative fun in recent decades", "correct": true, "response": "Yes! People created costume events like the Kawasaki parade, which started in 1997." },
+          { "text": "It is a very old Japanese tradition", "response": "Good guess, but Halloween is a recent arrival in Japan that people made their own." },
+          { "text": "It started with a pumpkin harvest festival", "response": "Pumpkins are fun, but Halloween in Japan grew through costume events and parades." } ],
+          "learn": "Many traditions change when they travel to new places.", "sourceIds": ["kawasaki-about", "unseen-japan"] },
+        { "q": "Which city next to Tokyo holds a big Halloween event?", "options": [
+          { "text": "Kawasaki", "correct": true, "response": "Correct! Kawasaki has held its Halloween event since 1997." },
+          { "text": "Salem", "response": "Salem is in the United States. The city next to Tokyo is Kawasaki." },
+          { "text": "Dublin", "response": "Dublin is in Ireland. The city next to Tokyo is Kawasaki." } ],
+          "learn": "You can find Kawasaki on the WonderMap too.", "sourceIds": ["kawasaki-city"] }
+      ] }
+    },
+    {
+      "id": "tokyo-costume", "type": "costume", "title": "Design a Neon Costume",
+      "instructions": "Mix colours, hats and extras to make your own costume. Then add it to your gallery!",
+      "successMessage": "A dazzling costume! The whole street is cheering!",
+      "config": { "setId": "tokyo" }
+    }
+  ],
+  "verifiedSources": [
+    { "id": "kawasaki-city", "title": "Kawasaki Halloween (city information sheet)", "publisher": "City of Kawasaki", "url": "https://www.city.kawasaki.jp/170/cmsfiles/contents/0000073/73851/kawasakihalloween.pdf" },
+    { "id": "kawasaki-about", "title": "KAWASAKI Halloween 2018: About", "publisher": "CITTA' (event organiser)", "url": "http://lacittadella.co.jp/halloween2018_about/" },
+    { "id": "unseen-japan", "title": "Halloween in Japan: From Kid's Marketing to Shibuya Chaos", "publisher": "Unseen Japan", "url": "https://unseen-japan.com/halloween-in-japan-from-kids-marketing-to-shibuya-chaos/" },
+    { "id": "tokyotreat", "title": "Shibuya Tokyo: What Happened to the Halloween Parties?", "publisher": "TokyoTreat", "url": "https://tokyotreat.com/blog/shibuya-tokyo-what-happened-to-the-halloween-parties" }
+  ]
+}
