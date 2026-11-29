@@ -110,11 +110,11 @@ export function patchPumpkin(x: number, z: number, s: number, hex: string, out: 
 }
 
 /** A lamp post with a roof and a glowing bulb. `y0` is the ground height at the foot. */
-export function lampPost(x: number, z: number, out: Parts, y0 = 0) {
+export function lampPost(x: number, z: number, out: Parts, y0 = 0, bulbK = 2.1, bulbR = 0.2) {
   out.solid.push(xf(flat(new THREE.CylinderGeometry(0.06, 0.09, 1.9, 6), '#5b3d7a'), [x, y0 + 0.95, z]));
   out.solid.push(xf(flat(new THREE.BoxGeometry(0.34, 0.08, 0.34), '#5b3d7a'), [x, y0 + 1.95, z]));
   out.solid.push(xf(flat(new THREE.ConeGeometry(0.26, 0.2, 4), '#5b3d7a'), [x, y0 + 2.4, z], 1, [0, Math.PI / 4, 0]));
-  out.glow.push(xf(glowFlat(new THREE.SphereGeometry(0.2, 8, 6), '#ffd980', 2.1), [x, y0 + 2.15, z]));
+  out.glow.push(xf(glowFlat(new THREE.SphereGeometry(bulbR, 10, 8), '#ffd980', bulbK), [x, y0 + 2.15, z]));
   out.blobs.push({ x, z, r: 0.7 });
 }
 

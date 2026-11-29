@@ -16,7 +16,7 @@ describe('landmark placement', () => {
     poses.forEach((p, i) => {
       expect(p.side).toBe(i % 2 === 0 ? -1 : 1);
       expect(Number.isFinite(p.x + p.y + p.z + p.yaw)).toBe(true);
-      expect(Math.abs(p.x - pathX(p.z))).toBeCloseTo(5.4, 5);
+      expect(Math.abs(p.x - pathX(p.z))).toBeCloseTo(6.4, 5);
       if (i > 0) expect(poses[i - 1].z - p.z).toBeCloseTo(7.5, 5);
     });
   });

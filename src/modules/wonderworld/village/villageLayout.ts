@@ -13,7 +13,7 @@ export const PATH_START = 26;
 export const PATH_END = -52;
 const GATE_Z0 = 4;
 const GATE_STEP = 7.5;
-const GATE_OFFSET = 5.4;
+const GATE_OFFSET = 6.4;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -53,9 +53,13 @@ export function gatePose(i: number): GatePose {
 }
 
 /** The arrival square, where the user's friends stroll and the signpost stands. */
+/** How high the camera looks at each landmark (taller landmarks are framed higher). */
+export const LOOK_Y = [3.6, 3.2, 5.2, 3.4, 3.8, 3.4, 3.8];
+
+/** The arrival square, where the user's friends stroll and the signpost stands. */
 export const SQUARE = { x: pathX(15) - 0.4, z: 15, r: 4.6 };
 /** The "WonderWorld" signpost, beside the square and turned to face the arrival camera. */
-export const SIGNPOST = { x: pathX(20) + 3.2, z: 20, yaw: Math.atan2(-3.2, 7) };
+export const SIGNPOST = { x: pathX(9) + 3.8, z: 9, yaw: Math.atan2(pathX(26) + 1.2 - (pathX(9) + 3.8), 26 - 9) };
 
 export interface PropSpec {
   x: number;
@@ -170,9 +174,9 @@ export function villageRailKeys(ats: readonly number[]): RailKey[] {
   keys.push({ at: ats[0], pos: [pathX(az) + 1.2, villageGround(pathX(az), az) + 6.8, az], look: [pathX(-6), 2.6, -6], fov: 54 });
   for (let i = 0; i < GATE_COUNT; i++) {
     const g = gatePose(i);
-    const cz = g.z + 7.4;
+    const cz = g.z + 8.4;
     const cx = pathX(cz) - g.side * 0.8;
-    keys.push({ at: ats[i + 1], pos: [cx, villageGround(cx, cz) + 2.8, cz], look: [g.x - g.side * 0.5, g.y + 2.4, g.z], fov: 50 });
+    keys.push({ at: ats[i + 1], pos: [cx, villageGround(cx, cz) + 2.9, cz], look: [g.x - g.side * 0.6, g.y + LOOK_Y[i], g.z], fov: 52 });
   }
   return keys;
 }
