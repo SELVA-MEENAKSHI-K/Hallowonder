@@ -623,6 +623,8 @@ await step('Keyboard: skip link, tab focus visible on hub', async () => {
   const { ctx: c, page: p } = await newPage();
   await p.addInitScript(seed);
   await p.goto(BASE + '/world');
+  // The page is lazy-loaded: wait until the skip link exists, otherwise Tab can land before it renders.
+  await p.locator('a.skip-link').waitFor({ state: 'attached' });
   await p.keyboard.press('Tab');
   expect(await p.evaluate(() => document.activeElement?.textContent?.includes('Skip')), 'first tab stop should be skip link');
   await c.close();
