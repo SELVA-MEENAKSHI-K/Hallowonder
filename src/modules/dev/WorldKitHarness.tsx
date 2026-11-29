@@ -15,6 +15,7 @@ import { useCast } from '@/three/cast/useCast';
 import type { WalkPlan } from '@/three/cast/walker';
 import type { DockAction } from '@/three/world/ActionDock';
 import { HarnessScenery } from './HarnessScenery';
+import { makeGlow } from '@/three/kit/glowTexture';
 import { SIGN_TEXT_AT, SIGN_TURN } from './harnessBuilders';
 import { HarnessPumpkin } from './HarnessPumpkin';
 import { HarnessWishingStar } from './HarnessWishingStar';
@@ -181,24 +182,6 @@ function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProp
       </Pickable>
     </>
   );
-}
-
-/** A soft round gradient used for glows and soft shadows. 64 px, made once per scene. */
-function makeGlow(): THREE.CanvasTexture {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 64;
-  const g = cv.getContext('2d');
-  if (g) {
-    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, 'rgba(255,255,255,1)');
-    grad.addColorStop(0.35, 'rgba(255,255,255,0.45)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 64);
-  }
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
 }
 
 export default function WorldKitHarness() {

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bladeGeometry, flat, merge, paint, xf } from '@/three/world/geom';
 import type { Quality } from '@/lib/device';
+import { buildTerrain as buildKitTerrain } from '@/three/kit/terrain';
+import { color as C, flower, glowFlat, lampPost, mulberry, patchPumpkin, smoothstep, tree, type Blob, type Parts, type V3 } from '@/three/kit/builders';
 
 /**
  * DEVELOPMENT ONLY. Geometry builders for the harness scene ("Moonlit Hollow"): rolling hills, a friendly crooked house,
@@ -9,23 +11,7 @@ import type { Quality } from '@/lib/device';
  * so the whole set of scenery costs only a handful of draw calls. This is a test set, not WonderWorld.
  */
 
-type V3 = [number, number, number];
-
-/** Small deterministic random numbers, so screenshots and measurements repeat exactly. */
-export function mulberry(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
+export { mulberry };
 
 /** Ground height. Flat inside 7 units of the middle (the cast walks there), then rolling hills. */
 export function groundY(x: number, z: number): number {
@@ -35,95 +21,38 @@ export function groundY(x: number, z: number): number {
   return m * Math.max(0, n);
 }
 
-const hash3 = (x: number, y: number, z: number) => {
-  const s = Math.sin(Math.round(x * 50) * 12.9898 + Math.round(y * 50) * 78.233 + Math.round(z * 50) * 37.719) * 43758.5453;
-  return s - Math.floor(s);
-};
-
-/** Nudges vertices by a position-based hash, so shared corners move together and the shapes look hand-made. */
-function jitter(g: THREE.BufferGeometry, amt: number) {
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const z = p.getZ(i);
-    const h = hash3(x, y, z) - 0.5;
-    p.setXYZ(i, x * (1 + amt * h), y * (1 + amt * h * 0.6), z * (1 + amt * h));
-  }
-  g.computeVertexNormals();
-}
-
-/** A bright colour that the bloom pass will pick up (values above 1 are intended). */
-const glowFlat = (g: THREE.BufferGeometry, hex: string, k: number) => paint(g, (_x, _y, _z, c) => c.set(hex).multiplyScalar(k));
-
-const C = (hex: string) => new THREE.Color(hex);
-
 /* ------------------------------------------------------------------ terrain */
 
 export function buildTerrain(seg: number): THREE.BufferGeometry {
-  const g = new THREE.PlaneGeometry(130, 130, seg, seg);
-  g.rotateX(-Math.PI / 2);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setY(i, groundY(p.getX(i), p.getZ(i)));
-  g.computeVertexNormals();
   const near = C('#8be8ab');
   const far = C('#3fae8e');
   const hill = C('#8d78e6');
   const mist = C('#7a63d6');
   const sand = C('#f3dcae');
-  paint(g, (x, y, z, c) => {
-    const r = Math.hypot(x, z);
-    c.copy(near).lerp(far, smoothstep(6, 28, r));
-    c.lerp(hill, smoothstep(2.5, 6.5, y) * 0.5);
-    c.lerp(mist, smoothstep(34, 64, r) * 0.55);
-    const n = Math.sin(x * 0.7) * Math.sin(z * 0.6) + Math.sin((x - z) * 0.35);
-    c.offsetHSL(0, 0, n * 0.022);
-    c.lerp(sand, 1 - smoothstep(2.9, 3.7, r));
+  return buildKitTerrain({
+    size: [130, 130],
+    seg: [seg, seg],
+    height: groundY,
+    colour: (x, y, z, c) => {
+      const r = Math.hypot(x, z);
+      c.copy(near).lerp(far, smoothstep(6, 28, r));
+      c.lerp(hill, smoothstep(2.5, 6.5, y) * 0.5);
+      c.lerp(mist, smoothstep(34, 64, r) * 0.55);
+      const n = Math.sin(x * 0.7) * Math.sin(z * 0.6) + Math.sin((x - z) * 0.35);
+      c.offsetHSL(0, 0, n * 0.022);
+      c.lerp(sand, 1 - smoothstep(2.9, 3.7, r));
+    },
   });
-  return g;
 }
 
 /* ------------------------------------------------------------------ pieces */
 
-export interface Blob {
-  x: number;
-  z: number;
-  r: number;
-}
-
-interface Parts {
-  solid: THREE.BufferGeometry[];
-  glow: THREE.BufferGeometry[];
-  blobs: Blob[];
-}
+export type { Blob };
 
 /** Where the sign stands, and the way it faces (towards the middle). The text is placed from these. */
 export const SIGN_AT: V3 = [-5.2, 1.35, -1.6];
 export const SIGN_TURN = Math.atan2(5.2, 1.6);
 export const SIGN_TEXT_AT: V3 = [SIGN_AT[0] + Math.sin(SIGN_TURN) * 0.08, SIGN_AT[1], SIGN_AT[2] + Math.cos(SIGN_TURN) * 0.08];
-
-const TRUNK = '#7b4b63';
-
-function tree(x: number, z: number, s: number, canopy: string, rand: () => number, out: Parts) {
-  const y0 = groundY(x, z);
-  const trunk = flat(new THREE.CylinderGeometry(0.17 * s, 0.28 * s, 1.9 * s, 6, 1), TRUNK);
-  xf(trunk, [x, y0 + 0.8 * s, z]);
-  out.solid.push(trunk);
-  const base = C(canopy);
-  const tiers: [number, number, number][] = [
-    [1.4, 2.3, 1],
-    [1.05, 3.2, 0.95],
-    [0.68, 4.0, 0.85],
-  ];
-  tiers.forEach(([r, y, k], i) => {
-    const g = new THREE.IcosahedronGeometry(1, 1);
-    jitter(g, 0.34);
-    paint(g, (_x, gy, _z, c) => c.copy(base).multiplyScalar(0.7 + 0.4 * ((gy + 1) / 2) + i * 0.05));
-    xf(g, [x + (rand() - 0.5) * 0.2 * s, y0 + y * s, z + (rand() - 0.5) * 0.2 * s], [r * s, r * s * 0.82 * k, r * s], [0, rand() * 6, 0]);
-    out.solid.push(g);
-  });
-  out.blobs.push({ x, z, r: 1.7 * s });
-}
 
 function mushroom(x: number, z: number, s: number, cap: string, out: Parts) {
   const y0 = groundY(x, z);
@@ -143,27 +72,6 @@ function mushroom(x: number, z: number, s: number, cap: string, out: Parts) {
     out.glow.push(spot);
   }
   out.blobs.push({ x, z, r: 0.8 * s });
-}
-
-/** A small ribbed pumpkin for the patch. */
-function patchPumpkin(x: number, z: number, s: number, color: string, out: Parts) {
-  const y0 = groundY(x, z);
-  const g = new THREE.SphereGeometry(1, 14, 10);
-  const col = C(color);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const th = Math.atan2(p.getZ(i), p.getX(i));
-    const w = Math.sqrt(Math.max(0, 1 - p.getY(i) * p.getY(i)));
-    const k = 1 + 0.09 * Math.cos(8 * th) * w;
-    p.setXYZ(i, p.getX(i) * k, p.getY(i) * 0.8, p.getZ(i) * k);
-  }
-  paint(g, (_x, gy, _z, c) => c.copy(col).multiplyScalar(0.82 + 0.25 * gy));
-  xf(g, [x, y0 + 0.78 * s * 0.8, z], s, [0, x * 3, 0]);
-  out.solid.push(g);
-  const stem = flat(new THREE.CylinderGeometry(0.08 * s, 0.12 * s, 0.3 * s, 6), '#6f8f3a');
-  xf(stem, [x, y0 + 1.55 * s * 0.8, z]);
-  out.solid.push(stem);
-  out.blobs.push({ x, z, r: 1.2 * s });
 }
 
 function house(hx: number, hz: number, out: Parts) {
@@ -220,14 +128,6 @@ function gate(out: Parts) {
   }
   const star = glowFlat(new THREE.OctahedronGeometry(0.42, 0), '#fff0a8', 2.4);
   out.glow.push(xf(star, [0, 6.2, z], [1, 1.4, 1]));
-}
-
-function lampPost(x: number, z: number, out: Parts) {
-  out.solid.push(xf(flat(new THREE.CylinderGeometry(0.06, 0.09, 1.9, 6), '#5b3d7a'), [x, 0.95, z]));
-  out.solid.push(xf(flat(new THREE.BoxGeometry(0.34, 0.08, 0.34), '#5b3d7a'), [x, 1.95, z]));
-  out.solid.push(xf(flat(new THREE.ConeGeometry(0.26, 0.2, 4), '#5b3d7a'), [x, 2.4, z], 1, [0, Math.PI / 4, 0]));
-  out.glow.push(xf(glowFlat(new THREE.SphereGeometry(0.2, 8, 6), '#ffd980', 2.1), [x, 2.15, z]));
-  out.blobs.push({ x, z, r: 0.7 });
 }
 
 function crystals(x: number, z: number, out: Parts) {
@@ -297,7 +197,7 @@ export function buildScenery(quality: Quality): Scenery {
   // a pumpkin patch beside the path and by the gate
   const pcols = ['#ff8a1f', '#ff9a3c', '#f07a10', '#ffb43a', '#ff8a1f'];
   const patch: [number, number, number][] = [[-3.6, 6.4, 0.7], [-4.3, 5.6, 0.5], [-3.2, 5.4, 0.42], [4.4, 7.6, 0.62], [5.1, 6.6, 0.45], [-4.6, -6.2, 0.6], [4.2, -6.4, 0.72], [3.6, -5.5, 0.4], [-3.1, -5.6, 0.45]];
-  patch.forEach(([x, z, s], i) => patchPumpkin(x, z, s, pcols[i % pcols.length], out));
+  patch.forEach(([x, z, s], i) => patchPumpkin(x, z, s, pcols[i % pcols.length], out, groundY));
 
   // the friendship forest: a ring of trees with a gap in front of the house, so it stays in view
   const canopies = ['#ffb43a', '#ff8a1f', '#f08ac0', '#6fdcb0', '#8a6be0', '#3fc0a0'];
@@ -312,7 +212,7 @@ export function buildScenery(quality: Quality): Scenery {
     const z = Math.sin(a) * r;
     if (Math.hypot(x + 8.5, z + 14.5) < 7.5) continue; // keep the house clear
     if (x > -5 && x < 5 && z > 8 && z < 14) continue; // keep the start camera's foreground clear
-    tree(x, z, 0.85 + rand() * 0.9, canopies[Math.floor(rand() * canopies.length)], rand, out);
+    tree(x, z, 0.85 + rand() * 0.9, canopies[Math.floor(rand() * canopies.length)], rand, out, groundY);
     placed++;
   }
 
@@ -324,13 +224,7 @@ export function buildScenery(quality: Quality): Scenery {
     const r = 3.9 + rand() * 9;
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r;
-    const y0 = groundY(x, z);
-    const stem = flat(new THREE.CylinderGeometry(0.012, 0.016, 0.2, 3), '#4aa06a');
-    xf(stem, [x, y0 + 0.09, z]);
-    out.solid.push(stem);
-    const bloom = flat(new THREE.IcosahedronGeometry(0.065, 0), fcols[i % fcols.length]);
-    xf(bloom, [x, y0 + 0.21, z], [1, 0.8, 1]);
-    out.solid.push(bloom);
+    flower(x, z, fcols[i % fcols.length], out, groundY);
   }
 
   const terrain = buildTerrain(high ? 96 : 68);
