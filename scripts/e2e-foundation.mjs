@@ -101,22 +101,21 @@ await step('F-T3 progress follows the scroll and the chapter index changes only 
     await scrollToProgress(page, p);
     near(await api(page, 'progress'), p, 0.02, `progress at ${p}`);
   }
-  // sweep up and down and record where the index flips; chapters sit at 0, 0.5, 1 so the midpoints are 0.25 and 0.75
+  // sweep and record where the index flips; chapters sit at 0, 1/3, 2/3, 1 so the midpoints are 1/6, 1/2 and 5/6
   const flips = [];
   let prev = null;
-  for (let k = 0; k <= 40; k++) {
-    const p = k / 40;
+  for (let k = 0; k <= 60; k++) {
+    const p = k / 60;
     await scrollToProgress(page, p);
     const i = await api(page, 'index');
     if (prev !== null && i !== prev) flips.push({ at: p, from: prev, to: i });
     prev = i;
   }
-  expect(flips.length === 2, `expected 2 index changes going down, got ${JSON.stringify(flips)}`);
-  near(flips[0].at, 0.25, 0.06, 'first flip');
-  near(flips[1].at, 0.75, 0.06, 'second flip');
+  expect(flips.length === 3, `expected 3 index changes going down, got ${JSON.stringify(flips)}`);
+  [1 / 6, 1 / 2, 5 / 6].forEach((mid, k) => near(flips[k].at, mid, 0.04, `flip ${k + 1}`));
   expect(flips.every((f) => f.to === f.from + 1), 'index must step by one');
   const label = await page.getByTestId('harness-chapter').innerText();
-  expect(label === 'Third stop', `HUD label should follow the index, got "${label}"`);
+  expect(label === 'Fourth stop', `HUD label should follow the index, got "${label}"`);
   await scrollToProgress(page, 0);
   expect((await api(page, 'index')) === 0, 'index should return to 0');
   await ctx.close();
@@ -143,7 +142,7 @@ await step('F-T3 the smoothed progress trails the raw progress and catches up', 
 await step('F-T3 goTo lands on each chapter (the same call the chapter controls will make)', async () => {
   const { ctx, page } = await newPage();
   await openHarness(page);
-  for (const [i, p] of [[2, 1], [1, 0.5], [0, 0]]) {
+  for (const [i, p] of [[3, 1], [2, 2 / 3], [1, 1 / 3], [0, 0]]) {
     await page.evaluate((i) => window.__hwHarness.goTo(i), i);
     await page.waitForTimeout(1600);
     near(await api(page, 'progress'), p, 0.03, `progress after goTo(${i})`);
@@ -224,6 +223,125 @@ await step('F-T3 mobile (390x844, touch): stage fills the area under the top bar
   }
   await shot(page, 'F-T3-mobile-end');
   await ctx.close();
+});
+
+/* ====================== F-T4: camera hook ====================== */
+// Same keyframes as HARNESS_KEYS in src/modules/dev/WorldKitHarness.tsx.
+const KEYS = [
+  { at: 0, pos: [0, 3, 10], look: [0, 1.2, 0], fov: 50 },
+  { at: 1 / 3, pos: [7, 2.5, 6], look: [0, 1.2, 0], fov: 50 },
+  { at: 2 / 3, pos: [0, 6, 5], look: [0, 1, 0], fov: 56 },
+  { at: 1, pos: [-6, 1.8, 4], look: [0, 1.4, 0], fov: 46 },
+];
+const FLY = [0.6, 1.7, 3.4];
+const cam = (page) => api(page, 'camera');
+const dist = (a, b) => Math.hypot(a.x - b[0], a.y - b[1], a.z - b[2]);
+const distC = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const CALM = { reducedMotion: 'reduce' };
+
+await step('F-T4 camera passes exactly through every keyframe, facing the look-at target (calm mode)', async () => {
+  const { ctx, page } = await newPage(CALM);
+  await openHarness(page);
+  expect(await page.evaluate(() => document.documentElement.classList.contains('calm')), 'calm class expected');
+  for (const k of KEYS) {
+    await scrollToProgress(page, k.at);
+    const c = await cam(page);
+    expect(dist(c, k.pos) < 0.05, `position at ${k.at.toFixed(2)}: got ${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)} want ${k.pos}`);
+    near(c.fov, k.fov, 0.05, `fov at ${k.at.toFixed(2)}`);
+    const dx = k.look[0] - k.pos[0], dy = k.look[1] - k.pos[1], dz = k.look[2] - k.pos[2];
+    const len = Math.hypot(dx, dy, dz);
+    expect(Math.hypot(c.dx - dx / len, c.dy - dy / len, c.dz - dz / len) < 0.02, `facing at ${k.at.toFixed(2)}`);
+  }
+  await shot(page, 'F-T4-chapter-3');
+  await ctx.close();
+});
+
+await step('F-T4 camera moves in small steps and slows to a stop on each chapter (calm mode)', async () => {
+  const { ctx, page } = await newPage(CALM);
+  await openHarness(page);
+  const pts = [];
+  for (let k = 0; k <= 100; k++) {
+    await scrollToProgress(page, k / 100);
+    pts.push(await cam(page));
+  }
+  let biggest = 0;
+  for (let k = 1; k < pts.length; k++) biggest = Math.max(biggest, distC(pts[k], pts[k - 1]));
+  expect(biggest < 0.8, `biggest step between scroll steps was ${biggest.toFixed(3)} units`);
+  // 0.01 of progress: arriving at chapter 1/3 (steps 32 to 33) versus the middle of that segment (steps 16 to 17)
+  const arrive = distC(pts[33], pts[32]);
+  const mid = distC(pts[17], pts[16]);
+  expect(arrive < mid, `should slow into a chapter (arrive ${arrive.toFixed(3)} vs mid ${mid.toFixed(3)})`);
+  await ctx.close();
+});
+
+await step('F-T4 idle drift and mouse parallax run normally and are absent in calm mode', async () => {
+  const run = async (opts) => {
+    const { ctx, page } = await newPage(opts);
+    await openHarness(page);
+    await scrollToProgress(page, 0);
+    await page.waitForTimeout(600);
+    const a = await cam(page);
+    await page.waitForTimeout(1500);
+    const b = await cam(page);
+    await page.mouse.move(40, 450);
+    await page.waitForTimeout(1400);
+    const left = await cam(page);
+    await page.mouse.move(1400, 450);
+    await page.waitForTimeout(1400);
+    const right = await cam(page);
+    await ctx.close();
+    return { drift: distC(a, b), swing: Math.abs(right.x - left.x) };
+  };
+  const normal = await run({});
+  expect(normal.drift > 0.01, `idle drift expected, moved ${normal.drift.toFixed(4)}`);
+  expect(normal.swing > 0.5 && normal.swing < 2.6, `parallax swing expected between 0.5 and 2.6, got ${normal.swing.toFixed(3)}`);
+  const calm = await run(CALM);
+  expect(calm.drift < 1e-4, `calm mode must not drift, moved ${calm.drift}`);
+  expect(calm.swing < 1e-4, `calm mode must not parallax, swing ${calm.swing}`);
+});
+
+await step('F-T4 override glides to the pose, returns to the rail, and applies instantly in calm mode', async () => {
+  const { ctx, page } = await newPage();
+  await openHarness(page);
+  await scrollToProgress(page, 0);
+  await page.waitForTimeout(700);
+  const start = await cam(page);
+  const full = dist(start, FLY);
+  await page.getByTestId('harness-fly').click();
+  await page.waitForTimeout(160);
+  const mid = await cam(page);
+  const travelled = distC(mid, start);
+  expect(travelled > 0.2 && travelled < full * 0.9, `should be gliding (travelled ${travelled.toFixed(2)} of ${full.toFixed(2)})`);
+  await page.waitForTimeout(3200);
+  expect(dist(await cam(page), FLY) < 0.1, 'should arrive at the override pose');
+  await page.getByTestId('harness-fly').click();
+  await page.mouse.move(720, 450); // the click left the pointer at the button, which parallax correctly follows; centre it for a clean rail reading
+  await page.waitForTimeout(3600);
+  const back = dist(await cam(page), KEYS[0].pos);
+  expect(back < 0.3, `should return to the rail (within idle drift), but is ${back.toFixed(3)} units away`);
+  await ctx.close();
+
+  const calm = await newPage(CALM);
+  await openHarness(calm.page);
+  await scrollToProgress(calm.page, 0);
+  await calm.page.getByTestId('harness-fly').click();
+  await calm.page.waitForTimeout(200);
+  expect(dist(await cam(calm.page), FLY) < 0.05, 'calm mode: override should apply instantly');
+  await calm.page.getByTestId('harness-fly').click();
+  await calm.page.waitForTimeout(200);
+  expect(dist(await cam(calm.page), KEYS[0].pos) < 0.05, 'calm mode: return should be instant');
+  await calm.ctx.close();
+});
+
+await step('F-T4 portrait screens get a wider field of view', async () => {
+  const wide = await newPage(CALM);
+  await openHarness(wide.page);
+  near((await cam(wide.page)).fov, 50, 0.05, 'desktop fov');
+  await wide.ctx.close();
+  const tall = await newPage({ ...CALM, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await openHarness(tall.page);
+  near((await cam(tall.page)).fov, 62, 0.05, 'portrait fov (50 + 12)');
+  await tall.ctx.close();
 });
 
 /* ============================== report ============================== */

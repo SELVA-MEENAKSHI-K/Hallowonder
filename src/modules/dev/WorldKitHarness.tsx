@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SceneFallback } from '@/three/SceneCanvas';
 import { WorldStage, type SceneCtx } from '@/three/world/WorldStage';
 import { evenChapters } from '@/three/world/chapters';
+import { Rail, type RailKey } from '@/three/world/rail';
+import { useRailCamera, type CamOverride } from '@/three/world/useRailCamera';
 
 /**
  * DEVELOPMENT ONLY. A neutral reference scene that exercises the world kit on its own, so the kit can be tested and
@@ -16,6 +18,8 @@ export interface HarnessApi {
   index: () => number;
   frames: () => number;
   goTo: (i: number) => void;
+  /** Camera position, field of view and facing, for tests. */
+  camera: () => { x: number; y: number; z: number; fov: number; dx: number; dy: number; dz: number };
 }
 declare global {
   interface Window {
@@ -23,24 +27,43 @@ declare global {
   }
 }
 
-function HarnessScene({ ctx }: { ctx: SceneCtx }) {
+/** Four stops around the cube. Exported so tests and the page agree on them. */
+export const HARNESS_KEYS: RailKey[] = [
+  { at: 0, pos: [0, 3, 10], look: [0, 1.2, 0], fov: 50 },
+  { at: 1 / 3, pos: [7, 2.5, 6], look: [0, 1.2, 0], fov: 50 },
+  { at: 2 / 3, pos: [0, 6, 5], look: [0, 1, 0], fov: 56 },
+  { at: 1, pos: [-6, 1.8, 4], look: [0, 1.4, 0], fov: 46 },
+];
+const FLY_TO_CUBE: CamOverride = { pos: [0.6, 1.7, 3.4], look: [0, 1.2, 0], fov: 62 };
+
+const PILLARS: [number, number, number][] = [[-4, 0, -2], [4, 0, -3], [-3, 0, 4], [3.5, 0, 3], [0, 0, -5], [-6, 0, 0], [6, 0, 0.5]];
+
+function HarnessScene({ ctx, override }: { ctx: SceneCtx; override: CamOverride | null }) {
   const cube = useRef<THREE.Mesh>(null);
   const frames = useRef(0);
   const latest = useRef(ctx);
   latest.current = ctx;
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const rail = useMemo(() => new Rail(HARNESS_KEYS), []);
+  useRailCamera(rail, ctx.smooth, { calm: ctx.calm, override });
 
   useEffect(() => {
+    const dir = new THREE.Vector3();
     window.__hwHarness = {
       progress: () => latest.current.progress.current,
       smooth: () => latest.current.smooth.current,
       index: () => latest.current.index,
       frames: () => frames.current,
       goTo: (i) => latest.current.goTo(i),
+      camera: () => {
+        camera.getWorldDirection(dir);
+        return { x: camera.position.x, y: camera.position.y, z: camera.position.z, fov: camera.fov, dx: dir.x, dy: dir.y, dz: dir.z };
+      },
     };
     return () => {
       delete window.__hwHarness;
     };
-  }, []);
+  }, [camera]);
 
   useFrame(() => {
     frames.current++;
@@ -53,37 +76,47 @@ function HarnessScene({ ctx }: { ctx: SceneCtx }) {
       <hemisphereLight args={['#c9d4ff', '#2a1b6e', 1]} />
       <directionalLight position={[4, 8, 6]} intensity={1.4} />
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[7, 40]} />
+        <circleGeometry args={[9, 48]} />
         <meshStandardMaterial color="#6fd1a0" roughness={1} />
       </mesh>
       <mesh ref={cube} position={[0, 1.2, 0]}>
         <boxGeometry args={[1.6, 1.6, 1.6]} />
         <meshStandardMaterial color="#ffb35c" roughness={0.6} />
       </mesh>
+      {PILLARS.map((p, i) => (
+        <mesh key={i} position={[p[0], 1 + (i % 3) * 0.4, p[2]]}>
+          <cylinderGeometry args={[0.35, 0.45, 2 + (i % 3) * 0.8, 12]} />
+          <meshStandardMaterial color={['#b9a4ff', '#ff9bd0', '#8fe3c0'][i % 3]} roughness={0.7} />
+        </mesh>
+      ))}
     </>
   );
 }
 
 export default function WorldKitHarness() {
   const chapters = useMemo(
-    () => evenChapters([{ id: 'first', label: 'First stop' }, { id: 'second', label: 'Second stop' }, { id: 'third', label: 'Third stop' }]),
+    () => evenChapters([{ id: 'first', label: 'First stop' }, { id: 'second', label: 'Second stop' }, { id: 'third', label: 'Third stop' }, { id: 'fourth', label: 'Fourth stop' }]),
     [],
   );
+  const [fly, setFly] = useState(false);
   return (
     <div>
       <WorldStage
         testId="harness-stage"
-        label="Development reference scene for the world kit: an orange cube that turns as you scroll."
+        label="Development reference scene for the world kit: an orange cube among pillars, seen from four stops as you scroll."
         chapters={chapters}
         trackSvh={[300, 240]}
         fallback={<SceneFallback emojis={['🧪']} text="The 3D reference scene is resting on this device." from="#241a6b" to="#7c4dff" />}
-        scene={(ctx) => <HarnessScene ctx={ctx} />}
+        scene={(ctx) => <HarnessScene ctx={ctx} override={fly ? FLY_TO_CUBE : null} />}
         hud={({ index, chapters: cs }) => (
-          <div className="absolute left-3 top-3">
+          <div className="absolute left-3 top-3 flex flex-col gap-2">
             <div className="glass-dark pointer-events-auto px-4 py-2">
               <p className="font-display text-xs font-bold uppercase tracking-widest text-gold">Development harness</p>
               <p className="text-lg font-bold" data-testid="harness-chapter">{cs[index]?.label}</p>
             </div>
+            <button type="button" className="btn btn-secondary btn-sm pointer-events-auto self-start" aria-pressed={fly} onClick={() => setFly((f) => !f)} data-testid="harness-fly">
+              {fly ? 'Return to the path' : 'Fly to the cube'}
+            </button>
           </div>
         )}
       />
