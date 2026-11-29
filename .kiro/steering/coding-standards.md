@@ -9,4 +9,4 @@
 - Never import `firebase/*` outside `src/services/firebase*`.
 - 3D: reuse geometries/materials (`useMemo`), cap `dpr`, avoid per-frame allocations, dispose via R3F.
 - Validate user input at the form boundary (length limits, trimmed, no URLs or contact info in names).
-- Before finishing a change run: `npm run typecheck`, `npm run validate:content`, `npm test`, `npm run build`.
+- Before finishing a change run: `npm run typecheck`, `npm run validate:content`, `npm test`, `npm run build`, then the browser regression (`scripts/e2e-smoke.mjs` against `vite preview`) and, for changes to `src/three/world` or `src/three/cast`, `scripts/e2e-foundation.mjs`.

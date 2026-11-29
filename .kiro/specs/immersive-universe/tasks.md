@@ -27,7 +27,7 @@ Rules for every task: keep typecheck, `npm test`, `npm run validate:content`, `n
 | F-T8 | Cast (minimum) | `cast`, `useCast`, `walker`, `CastActor` | 1.5 to 2 | Unit tests pass, actors walk and wave, cap works, `CharacterModel` untouched |
 | F-T9 | Probe, capture script, minimal harness | `PerfProbe`, `capture-world.mjs`, `WorldKitHarness`, `App.tsx` | 1.5 to 2 | Numbers captured, harness absent from `dist/` |
 | F-T10 | Browser tests (the 10 in the design) | e2e script | 1 to 1.5 | All pass, desktop and mobile emulation, real GPU |
-| F-T11 | Cleanup, docs and completion gate | `tsconfig.json`, `vitest.config.ts`, steering files, gate report | 1 to 1.5 | Eight gate checks done, report presented, **stop** |
+| F-T11 | Cleanup, docs and completion gate (F-T1 to F-T10 done; results in the gate report) | `tsconfig.json`, `vitest.config.ts`, steering files, gate report | 1 to 1.5 | Eight gate checks done, report presented, **stop** |
 | | **Total** | | **12.5 to 18.5 hours** | |
 
 Add your approval waits (three for this unit) on top. A full regression run takes about 4 minutes.
