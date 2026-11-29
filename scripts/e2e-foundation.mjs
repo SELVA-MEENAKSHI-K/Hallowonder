@@ -228,10 +228,10 @@ await step('F-T3 mobile (390x844, touch): stage fills the area under the top bar
 /* ====================== F-T4: camera hook ====================== */
 // Same keyframes as HARNESS_KEYS in src/modules/dev/WorldKitHarness.tsx.
 const KEYS = [
-  { at: 0, pos: [0, 3, 10], look: [0, 1.2, 0], fov: 50 },
-  { at: 1 / 3, pos: [7, 2.5, 6], look: [0, 1.2, 0], fov: 50 },
-  { at: 2 / 3, pos: [0, 6, 5], look: [0, 1, 0], fov: 56 },
-  { at: 1, pos: [-6, 1.8, 4], look: [0, 1.4, 0], fov: 46 },
+  { at: 0, pos: [1.6, 2.7, 9.6], look: [-0.2, 1.9, 0], fov: 48 },
+  { at: 1 / 3, pos: [6.8, 2.3, 5.8], look: [-0.6, 1.8, -0.4], fov: 48 },
+  { at: 2 / 3, pos: [-1, 6.6, 6.6], look: [0, 1.2, -0.5], fov: 54 },
+  { at: 1, pos: [-6.6, 1.9, 4.6], look: [0.4, 1.8, -0.4], fov: 46 },
 ];
 const FLY = [0.6, 1.7, 3.4];
 const cam = (page) => api(page, 'camera');
@@ -336,11 +336,11 @@ await step('F-T4 override glides to the pose, returns to the rail, and applies i
 await step('F-T4 portrait screens get a wider field of view', async () => {
   const wide = await newPage(CALM);
   await openHarness(wide.page);
-  near((await cam(wide.page)).fov, 50, 0.05, 'desktop fov');
+  near((await cam(wide.page)).fov, KEYS[0].fov, 0.05, 'desktop fov');
   await wide.ctx.close();
   const tall = await newPage({ ...CALM, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await openHarness(tall.page);
-  near((await cam(tall.page)).fov, 62, 0.05, 'portrait fov (50 + 12)');
+  near((await cam(tall.page)).fov, KEYS[0].fov + 12, 0.05, 'portrait fov (first stop + 12)');
   await tall.ctx.close();
 });
 

@@ -14,6 +14,12 @@ import { animatedLimit } from '@/three/cast/cast';
 import { useCast } from '@/three/cast/useCast';
 import type { WalkPlan } from '@/three/cast/walker';
 import type { DockAction } from '@/three/world/ActionDock';
+import { HarnessScenery } from './HarnessScenery';
+import { SIGN_TEXT_AT, SIGN_TURN } from './harnessBuilders';
+import { HarnessPumpkin } from './HarnessPumpkin';
+import { HarnessWishingStar } from './HarnessWishingStar';
+import { HarnessPaperLantern } from './HarnessPaperLantern';
+import { HarnessFireflyJar } from './HarnessFireflyJar';
 
 /**
  * DEVELOPMENT ONLY. A neutral reference scene that exercises the world kit on its own, so the kit can be tested and
@@ -43,10 +49,10 @@ declare global {
 
 /** Four stops around the cube. Exported so tests and the page agree on them. */
 export const HARNESS_KEYS: RailKey[] = [
-  { at: 0, pos: [0, 3, 10], look: [0, 1.2, 0], fov: 50 },
-  { at: 1 / 3, pos: [7, 2.5, 6], look: [0, 1.2, 0], fov: 50 },
-  { at: 2 / 3, pos: [0, 6, 5], look: [0, 1, 0], fov: 56 },
-  { at: 1, pos: [-6, 1.8, 4], look: [0, 1.4, 0], fov: 46 },
+  { at: 0, pos: [1.6, 2.7, 9.6], look: [-0.2, 1.9, 0], fov: 48 },
+  { at: 1 / 3, pos: [6.8, 2.3, 5.8], look: [-0.6, 1.8, -0.4], fov: 48 },
+  { at: 2 / 3, pos: [-1, 6.6, 6.6], look: [0, 1.2, -0.5], fov: 54 },
+  { at: 1, pos: [-6.6, 1.9, 4.6], look: [0.4, 1.8, -0.4], fov: 46 },
 ];
 const FLY_TO_CUBE: CamOverride = { pos: [0.6, 1.7, 3.4], look: [0, 1.2, 0], fov: 62 };
 
@@ -59,14 +65,13 @@ export const HARNESS_ATMO: AtmoKey[] = [
   key(1, { skyTop: '#02010f', skyMid: '#140a48', skyBottom: '#3a2a8c', fog: '#150d45', fogNear: 10, fogFar: 45, hemiSky: '#8f86ff', hemiGround: '#1a0f50', hemiI: 0.6, key: '#aab8ff', keyI: 1.0, keyPos: [-6, 12, 8], stars: 1, sun: { pos: [-28, 30, -68], color: '#fff1c7', scale: 3.2, opacity: 1 } }),
 ];
 
-const PILLARS: [number, number, number][] = [[-4, 0, -2], [4, 0, -3], [-3, 0, 4], [3.5, 0, 3], [0, 0, -5], [-6, 0, 0], [6, 0, 0.5]];
 
 /** The four touchable things, each with a matching action in the dock. */
 const THINGS = [
-  { id: 'cube', label: 'Spin the orange cube', pos: [0, 1.2, 0] as [number, number, number] },
-  { id: 'orb-gold', label: 'Cheer the gold orb', pos: [-2.2, 2.6, 1.5] as [number, number, number], color: '#ffd24a' },
-  { id: 'orb-pink', label: 'Cheer the pink orb', pos: [2.4, 3.1, 0.6] as [number, number, number], color: '#ff9bd0' },
-  { id: 'orb-mint', label: 'Cheer the mint orb', pos: [0.4, 3.6, -2] as [number, number, number], color: '#8fe3c0' },
+  { id: 'cube', label: 'Spin the pumpkin lantern', pos: [0, 1.2, 0] as [number, number, number] },
+  { id: 'orb-gold', label: 'Cheer the wishing star', pos: [-2.2, 2.6, 1.5] as [number, number, number], color: '#ffd24a' },
+  { id: 'orb-pink', label: 'Cheer the paper lantern', pos: [2.4, 3.1, 0.6] as [number, number, number], color: '#ff9bd0' },
+  { id: 'orb-mint', label: 'Cheer the firefly jar', pos: [0.4, 3.6, -2] as [number, number, number], color: '#8fe3c0' },
 ];
 
 interface SceneProps {
@@ -78,8 +83,9 @@ interface SceneProps {
 }
 
 function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProps) {
-  const cube = useRef<THREE.Mesh>(null);
   const frames = useRef(0);
+  const glow = useMemo(() => makeGlow(), []);
+  useEffect(() => () => glow.dispose(), [glow]);
   const latest = useRef({ ctx, highlightId });
   latest.current = { ctx, highlightId };
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -145,45 +151,54 @@ function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProp
 
   useFrame(() => {
     frames.current++;
-    if (cube.current) cube.current.rotation.y = latest.current.ctx.smooth.current * Math.PI * 4;
   });
 
   const lit = (id: string) => highlightId === id;
+  const quality = ctx.quality.quality;
   return (
     <>
-      <AtmosphereRig keys={HARNESS_ATMO} smooth={ctx.smooth} starCount={Math.round(900 * ctx.quality.particles)} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[9, 48]} />
-        <meshStandardMaterial color="#6fd1a0" roughness={1} />
-      </mesh>
+      <AtmosphereRig keys={HARNESS_ATMO} smooth={ctx.smooth} starCount={Math.round(900 * ctx.quality.particles)} shadows={quality === 'high'} />
+      <HarnessScenery quality={quality} calm={ctx.calm} particles={ctx.quality.particles} glow={glow} />
+      {/* the pumpkin's own warm light, so the pedestal and the path glow around it */}
+      <pointLight position={[0, 1.4, 1.1]} color="#ffa24a" intensity={14} distance={9} decay={2} />
       <Pickable id="cube" onPick={onPick} onHover={onHover} position={THINGS[0].pos}>
-        <mesh ref={cube} scale={lit('cube') ? 1.18 : 1}>
-          <boxGeometry args={[1.6, 1.6, 1.6]} />
-          <meshStandardMaterial color="#ffb35c" roughness={0.6} emissive="#ff8a1f" emissiveIntensity={lit('cube') ? 0.6 : 0} />
-        </mesh>
+        <HarnessPumpkin lit={lit('cube')} smooth={ctx.smooth} calm={ctx.calm} />
       </Pickable>
       {cast.map((m, i) => (
         <CastActor key={m.id} member={m} plan={plans[i]} offsetSec={i * 2.5} animated={i < animatedCap} scale={0.9} />
       ))}
-      <SignText position={[0, 2.9, 3]} fontSize={0.34} maxWidth={6}>
-        {'World kit sign\nFredoka, loaded locally'}
+      <SignText position={SIGN_TEXT_AT} rotation={[0, SIGN_TURN, 0]} fontSize={0.19} maxWidth={2.3} color="#fff7e0" outlineColor="#5a2e12">
+        {'Moonlit Hollow\nWorld kit test scene'}
       </SignText>
-      {THINGS.slice(1).map((t) => (
-        <Pickable key={t.id} id={t.id} onPick={onPick} onHover={onHover} position={t.pos}>
-          <mesh scale={lit(t.id) ? 1.5 : 1}>
-            <sphereGeometry args={[0.28, 20, 14]} />
-            <meshStandardMaterial color={t.color} emissive={t.color} emissiveIntensity={lit(t.id) ? 5 : 3.2} />
-          </mesh>
-        </Pickable>
-      ))}
-      {PILLARS.map((p, i) => (
-        <mesh key={i} position={[p[0], 1 + (i % 3) * 0.4, p[2]]}>
-          <cylinderGeometry args={[0.35, 0.45, 2 + (i % 3) * 0.8, 12]} />
-          <meshStandardMaterial color={['#b9a4ff', '#ff9bd0', '#8fe3c0'][i % 3]} roughness={0.7} />
-        </mesh>
-      ))}
+      <Pickable id="orb-gold" onPick={onPick} onHover={onHover} position={THINGS[1].pos}>
+        <HarnessWishingStar lit={lit('orb-gold')} calm={ctx.calm} glow={glow} phase={0} />
+      </Pickable>
+      <Pickable id="orb-pink" onPick={onPick} onHover={onHover} position={THINGS[2].pos}>
+        <HarnessPaperLantern lit={lit('orb-pink')} calm={ctx.calm} glow={glow} phase={1.7} />
+      </Pickable>
+      <Pickable id="orb-mint" onPick={onPick} onHover={onHover} position={THINGS[3].pos}>
+        <HarnessFireflyJar lit={lit('orb-mint')} calm={ctx.calm} glow={glow} phase={3.1} />
+      </Pickable>
     </>
   );
+}
+
+/** A soft round gradient used for glows and soft shadows. 64 px, made once per scene. */
+function makeGlow(): THREE.CanvasTexture {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 64;
+  const g = cv.getContext('2d');
+  if (g) {
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 export default function WorldKitHarness() {
@@ -199,22 +214,26 @@ export default function WorldKitHarness() {
     <div>
       <WorldStage
         testId="harness-stage"
-        label="Development reference scene for the world kit: an orange cube and three glowing orbs among pillars, seen from four stops as you scroll."
+        label="Development reference scene for the world kit: a moonlit hollow with a glowing pumpkin lantern on a stone pedestal, a wishing star, a paper lantern and a jar of fireflies, among hills, a crooked house and a friendly forest, seen from four stops as you scroll."
         chapters={chapters}
         trackSvh={[300, 240]}
         actions={actions}
         onHighlight={setHighlight}
+        shadows
         fallback={<SceneFallback emojis={['🧪']} text="The 3D reference scene is resting on this device." from="#241a6b" to="#7c4dff" />}
         scene={(ctx) => <HarnessScene ctx={ctx} override={fly ? FLY_TO_CUBE : null} highlightId={highlight} onPick={setPicked} onHover={setHighlight} />}
         hud={({ index, chapters: cs }) => (
-          <div className="absolute left-3 top-3 flex flex-col gap-2">
-            <div className="glass-dark pointer-events-auto px-4 py-2">
-              <p className="font-display text-xs font-bold uppercase tracking-widest text-gold">Development harness</p>
-              <p className="text-lg font-bold" data-testid="harness-chapter">{cs[index]?.label}</p>
-              <p className="text-sm" data-testid="harness-picked">{picked ? `Last touched: ${picked}` : 'Touch something'}</p>
+          <div className="absolute left-2 top-2 flex max-w-[62%] flex-col items-start gap-1.5 sm:left-3 sm:top-3">
+            <div className="glass-dark pointer-events-auto rounded-full px-3 py-1.5 text-xs leading-snug">
+              <p>
+                <span className="font-display font-bold uppercase tracking-wider text-gold">Dev scene</span>
+                <span aria-hidden="true"> · </span>
+                <span className="font-bold" data-testid="harness-chapter">{cs[index]?.label}</span>
+              </p>
+              <p className="opacity-90" data-testid="harness-picked">{picked ? `Last touched: ${picked}` : 'Touch something'}</p>
             </div>
-            <button type="button" className="btn btn-secondary pointer-events-auto self-start" aria-pressed={fly} onClick={() => setFly((f) => !f)} data-testid="harness-fly">
-              {fly ? 'Return to the path' : 'Fly to the cube'}
+            <button type="button" className="btn btn-secondary pointer-events-auto self-start text-sm" aria-pressed={fly} onClick={() => setFly((f) => !f)} data-testid="harness-fly">
+              {fly ? 'Back to the path' : 'Fly to the pumpkin'}
             </button>
           </div>
         )}

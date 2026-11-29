@@ -54,6 +54,8 @@ interface Props {
   actions?: DockAction[];
   /** Called when a dock item gains or loses focus or hover, so the scene can highlight the matching object. */
   onHighlight?: (id: string | null) => void;
+  /** Ask for real shadows. They are only drawn on the high quality tier; other tiers should use soft contact shadows. */
+  shadows?: boolean;
 }
 
 function useIsMobile(): boolean {
@@ -74,7 +76,7 @@ function useIsMobile(): boolean {
  * Scrolling the page moves the story. The HUD is plain DOM above the canvas, so it stays accessible.
  * One stage per route.
  */
-export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630', bloom, actions, onHighlight }: Props) {
+export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630', bloom, actions, onHighlight, shadows = false }: Props) {
   const q = useQuality();
   const calm = useSettings((s) => s.calmMotion);
   const locale = useSettings((s) => s.locale);
@@ -112,7 +114,7 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
           {translate('world.skipScene', locale)}
         </a>
         <section ref={stage} className="world-stage">
-          <SceneCanvas className="absolute inset-0" label={label} pageScroll post={post} paused={paused} testId={testId} camera={camera} background={background} fallback={fallback}>
+          <SceneCanvas className="absolute inset-0" label={label} pageScroll post={post} paused={paused} shadows={shadows && q.quality === 'high'} testId={testId} camera={camera} background={background} fallback={fallback}>
             <ProgressSmoother raw={progress} smooth={smooth} calm={calm} />
             <PerfProbe />
             {scene(ctx)}

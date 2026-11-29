@@ -79,13 +79,15 @@ interface Props {
   /** Smoothed scroll progress: the same value the camera uses, so sky and camera move together. */
   smooth: MutableRefObject<number>;
   starCount?: number;
+  /** The key light casts shadows (the stage must also ask for them). Off by default. */
+  shadows?: boolean;
 }
 
 /**
  * Sky dome, stars, sun or moon, fog and the two scene lights, all blended from atmosphere keys by scroll progress.
  * The dome follows the camera, so it never gets closer however far the camera travels. Allocates nothing per frame.
  */
-export function AtmosphereRig({ keys, smooth, starCount = 900 }: Props) {
+export function AtmosphereRig({ keys, smooth, starCount = 900, shadows = false }: Props) {
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
   const compiled = useMemo(() => compileAtmo(keys), [keys]);
@@ -177,7 +179,21 @@ export function AtmosphereRig({ keys, smooth, starCount = 900 }: Props) {
         </group>
       </group>
       <hemisphereLight ref={hemi} args={[0xffffff, 0x000000, first.hemiI]} />
-      <directionalLight ref={dir} position={first.keyPos} intensity={first.keyI} />
+      <directionalLight
+        ref={dir}
+        position={first.keyPos}
+        intensity={first.keyI}
+        castShadow={shadows}
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={14}
+        shadow-camera-bottom={-14}
+        shadow-camera-near={1}
+        shadow-camera-far={48}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
+      />
     </>
   );
 }

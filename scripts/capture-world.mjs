@@ -63,7 +63,7 @@ async function open(page) {
   await page.goto(BASE + ROUTE + QUERY, { waitUntil: 'domcontentloaded' });
   await page.getByTestId('harness-stage').waitFor();
   await page.waitForFunction(() => !!window.__hwPerf, null, { timeout: 15000 });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(Number(process.env.WARMUP ?? 6000)); // the first seconds include shader compiles and text glyph generation
 }
 
 const profiles = {
@@ -76,7 +76,7 @@ for (const [name, opts] of Object.entries(profiles)) {
   await ctx.addInitScript(seed);
   await open(page);
   const rows = [];
-  for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+  for (const p of [0, 0.25, 0.5, 0.75, 1, 0]) {
     await scrollToProgress(page, p);
     const m = await measure(page);
     rows.push({ progress: p, ...m });
