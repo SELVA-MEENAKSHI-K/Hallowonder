@@ -3,6 +3,7 @@ import { SceneCanvas, useQuality, type CamConfig } from '../SceneCanvas';
 import { useSettings } from '@/store/useSettings';
 import { translate } from '@/lib/i18n';
 import { ProgressSmoother } from './ProgressSmoother';
+import { WorldEffects } from './WorldEffects';
 import { useScrollDirector } from './useScrollDirector';
 import type { Chapter } from './chapters';
 
@@ -44,6 +45,8 @@ interface Props {
   fallback: ReactNode;
   camera?: CamConfig;
   background?: string;
+  /** Bloom strength (default 0.9). */
+  bloom?: number;
 }
 
 function useIsMobile(): boolean {
@@ -64,7 +67,7 @@ function useIsMobile(): boolean {
  * Scrolling the page moves the story. The HUD is plain DOM above the canvas, so it stays accessible.
  * One stage per route.
  */
-export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630' }: Props) {
+export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630', bloom }: Props) {
   const q = useQuality();
   const calm = useSettings((s) => s.calmMotion);
   const locale = useSettings((s) => s.locale);
@@ -76,6 +79,7 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
   const { progress, index, goTo } = useScrollDirector({ track, stage, ats, enabled: q.webgl, calm });
   const smooth = useRef(0);
   const [paused, setPaused] = useState(false);
+  const post = q.quality !== 'low'; // the low tier skips the effects composer entirely
 
   // Stop drawing while the whole track is scrolled out of view, so a stage nobody can see costs no battery or GPU.
   useEffect(() => {
@@ -96,14 +100,15 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
 
   return (
     <>
-      <div ref={track} className="relative" style={{ height: q.webgl ? `${svh}svh` : undefined }} data-chapter={index}>
+      <div ref={track} className="relative" style={{ height: q.webgl ? `${svh}svh` : undefined }} data-chapter={index} data-post={post && q.webgl ? 'true' : 'false'}>
         <a className="world-skip" href={`#${afterId}`} onClick={skip}>
           {translate('world.skipScene', locale)}
         </a>
         <section ref={stage} className="world-stage">
-          <SceneCanvas className="absolute inset-0" label={label} pageScroll paused={paused} testId={testId} camera={camera} background={background} fallback={fallback}>
+          <SceneCanvas className="absolute inset-0" label={label} pageScroll post={post} paused={paused} testId={testId} camera={camera} background={background} fallback={fallback}>
             <ProgressSmoother raw={progress} smooth={smooth} calm={calm} />
             {scene(ctx)}
+            {post && <WorldEffects quality={q.quality} bloom={bloom} />}
           </SceneCanvas>
           <div className="pointer-events-none absolute inset-0 z-10">{hud?.({ index, goTo, chapters, calm, webgl: q.webgl })}</div>
         </section>

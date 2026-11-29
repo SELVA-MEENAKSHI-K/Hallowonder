@@ -1,31 +1,10 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { locate } from './chapters';
 import { seeded } from '@/lib/id';
-import type { V3 } from './rail';
+import { blendAtmo, compileAtmo, makeAtmoState, type AtmoKey } from './atmosphere';
 
-/** One moment of the sky, light and fog. Keys are blended by scroll progress. */
-export interface AtmoKey {
-  at: number;
-  skyTop: string;
-  skyMid: string;
-  skyBottom: string;
-  fog: string;
-  fogNear: number;
-  fogFar: number;
-  hemiSky: string;
-  hemiGround: string;
-  hemiI: number;
-  key: string;
-  keyI: number;
-  /** Direction the key light comes from (it always points at the world origin). */
-  keyPos: V3;
-  /** 0..1 star brightness. */
-  stars: number;
-  /** The sun or the moon: a soft glowing disc placed relative to the camera. */
-  sun: { pos: V3; color: string; scale: number; opacity: number };
-}
+export type { AtmoKey } from './atmosphere';
 
 const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
@@ -44,27 +23,30 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const lerp = THREE.MathUtils.lerp;
-const mix = (out: THREE.Color, a: THREE.Color[], i: number, t: number) => out.copy(a[i]).lerp(a[i + 1], t);
+const SRGB = THREE.SRGBColorSpace;
 
-function compile(keys: AtmoKey[]) {
-  const ks = keys.length >= 2 ? keys : [keys[0], { ...keys[0], at: 1 }];
-  const col = (f: (k: AtmoKey) => string) => ks.map((k) => new THREE.Color(f(k)));
-  return {
-    ks,
-    at: ks.map((k) => k.at),
-    skyTop: col((k) => k.skyTop),
-    skyMid: col((k) => k.skyMid),
-    skyBottom: col((k) => k.skyBottom),
-    fog: col((k) => k.fog),
-    hemiSky: col((k) => k.hemiSky),
-    hemiGround: col((k) => k.hemiGround),
-    key: col((k) => k.key),
-    sun: col((k) => k.sun.color),
-  };
+/** A white radial gradient that fades smoothly to nothing. Tinted per frame through the sprite colour. Made once. */
+function makeGlowTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const g = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.15, 'rgba(255,255,255,0.6)');
+  grad.addColorStop(0.4, 'rgba(255,255,255,0.18)');
+  grad.addColorStop(0.7, 'rgba(255,255,255,0.04)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = SRGB;
+  return tex;
 }
+const setRgb = (c: THREE.Color, v: readonly [number, number, number]) => c.setRGB(v[0], v[1], v[2], SRGB);
 
-function StarPoints({ count, opacityRef }: { count: number; opacityRef: MutableRefObject<THREE.PointsMaterial | null> }) {
+function StarPoints({ count, materialRef }: { count: number; materialRef: MutableRefObject<THREE.PointsMaterial | null> }) {
   const geo = useMemo(() => {
     const r = seeded(11);
     const pos = new Float32Array(count * 3);
@@ -87,115 +69,115 @@ function StarPoints({ count, opacityRef }: { count: number; opacityRef: MutableR
   useEffect(() => () => geo.dispose(), [geo]);
   return (
     <points geometry={geo} renderOrder={-9} frustumCulled={false}>
-      <pointsMaterial ref={opacityRef} size={2.4} sizeAttenuation={false} vertexColors transparent opacity={0} depthWrite={false} fog={false} />
+      <pointsMaterial ref={materialRef} size={2.4} sizeAttenuation={false} vertexColors transparent opacity={0} depthWrite={false} fog={false} />
     </points>
   );
 }
 
 interface Props {
   keys: AtmoKey[];
-  /** Smoothed scroll progress (same value the camera uses). */
+  /** Smoothed scroll progress: the same value the camera uses, so sky and camera move together. */
   smooth: MutableRefObject<number>;
   starCount?: number;
 }
 
 /**
- * Sky dome, stars, sun or moon, fog and the three scene lights, all blended from AtmoKeys by scroll progress.
- * The dome follows the camera, so it never gets closer however far the camera travels.
+ * Sky dome, stars, sun or moon, fog and the two scene lights, all blended from atmosphere keys by scroll progress.
+ * The dome follows the camera, so it never gets closer however far the camera travels. Allocates nothing per frame.
  */
 export function AtmosphereRig({ keys, smooth, starCount = 900 }: Props) {
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
-  const C = useMemo(() => compile(keys), [keys]);
-  const first = C.ks[0];
+  const compiled = useMemo(() => compileAtmo(keys), [keys]);
+  const state = useMemo(() => makeAtmoState(), []);
+  const first = compiled.keys[0];
+  const rgb0 = compiled.rgb;
   const group = useRef<THREE.Group>(null);
   const sunGroup = useRef<THREE.Group>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const dir = useRef<THREE.DirectionalLight>(null);
   const starMat = useRef<THREE.PointsMaterial | null>(null);
   const core = useRef<THREE.MeshBasicMaterial>(null);
-  const halo1 = useRef<THREE.MeshBasicMaterial>(null);
-  const halo2 = useRef<THREE.MeshBasicMaterial>(null);
-  const uniforms = useMemo(() => ({ uTop: { value: new THREE.Color(first.skyTop) }, uMid: { value: new THREE.Color(first.skyMid) }, uBottom: { value: new THREE.Color(first.skyBottom) } }), [first]);
-  const tmp = useMemo(() => ({ c: new THREE.Color(), p: new THREE.Vector3() }), []);
-
-  useEffect(() => {
-    if (!scene.fog) scene.fog = new THREE.Fog(first.fog, first.fogNear, first.fogFar);
-    return () => {
-      scene.fog = null;
-    };
-  }, [scene, first]);
+  const halo1 = useRef<THREE.SpriteMaterial>(null);
+  const halo2 = useRef<THREE.SpriteMaterial>(null);
+  const glow = useMemo(() => makeGlowTexture(), []);
+  useEffect(() => () => glow.dispose(), [glow]);
+  const uniforms = useMemo(
+    () => ({
+      uTop: { value: new THREE.Color().setRGB(rgb0.skyTop[0][0], rgb0.skyTop[0][1], rgb0.skyTop[0][2], SRGB) },
+      uMid: { value: new THREE.Color().setRGB(rgb0.skyMid[0][0], rgb0.skyMid[0][1], rgb0.skyMid[0][2], SRGB) },
+      uBottom: { value: new THREE.Color().setRGB(rgb0.skyBottom[0][0], rgb0.skyBottom[0][1], rgb0.skyBottom[0][2], SRGB) },
+    }),
+    [rgb0],
+  );
 
   useFrame(() => {
-    const { i, t: lt } = locate(smooth.current, C.at);
-    const t = lt * lt * (3 - 2 * lt);
-    const a = C.ks[i];
-    const b = C.ks[i + 1];
-    mix(uniforms.uTop.value, C.skyTop, i, t);
-    mix(uniforms.uMid.value, C.skyMid, i, t);
-    mix(uniforms.uBottom.value, C.skyBottom, i, t);
+    const s = blendAtmo(compiled, smooth.current, state);
+    setRgb(uniforms.uTop.value, s.skyTop);
+    setRgb(uniforms.uMid.value, s.skyMid);
+    setRgb(uniforms.uBottom.value, s.skyBottom);
     const fog = scene.fog as THREE.Fog | null;
     if (fog) {
-      mix(fog.color, C.fog, i, t);
-      fog.near = lerp(a.fogNear, b.fogNear, t);
-      fog.far = lerp(a.fogFar, b.fogFar, t);
+      setRgb(fog.color, s.fog);
+      fog.near = s.fogNear;
+      fog.far = s.fogFar;
     }
-    if (hemi.current) {
-      mix(hemi.current.color, C.hemiSky, i, t);
-      mix(hemi.current.groundColor, C.hemiGround, i, t);
-      hemi.current.intensity = lerp(a.hemiI, b.hemiI, t);
+    const h = hemi.current;
+    if (h) {
+      setRgb(h.color, s.hemiSky);
+      setRgb(h.groundColor, s.hemiGround);
+      h.intensity = s.hemiI;
     }
-    if (dir.current) {
-      mix(dir.current.color, C.key, i, t);
-      dir.current.intensity = lerp(a.keyI, b.keyI, t);
-      dir.current.position.set(lerp(a.keyPos[0], b.keyPos[0], t), lerp(a.keyPos[1], b.keyPos[1], t), lerp(a.keyPos[2], b.keyPos[2], t));
+    const d = dir.current;
+    if (d) {
+      setRgb(d.color, s.key);
+      d.intensity = s.keyI;
+      d.position.set(s.keyPos[0], s.keyPos[1], s.keyPos[2]);
     }
-    if (starMat.current) starMat.current.opacity = lerp(a.stars, b.stars, t);
+    if (starMat.current) starMat.current.opacity = s.stars;
     if (group.current) group.current.position.copy(camera.position);
-    if (sunGroup.current) {
-      sunGroup.current.position.set(lerp(a.sun.pos[0], b.sun.pos[0], t), lerp(a.sun.pos[1], b.sun.pos[1], t), lerp(a.sun.pos[2], b.sun.pos[2], t));
-      sunGroup.current.scale.setScalar(lerp(a.sun.scale, b.sun.scale, t));
-      const o = lerp(a.sun.opacity, b.sun.opacity, t);
-      sunGroup.current.visible = o > 0.01;
-      mix(tmp.c, C.sun, i, t);
-      if (core.current) core.current.color.copy(tmp.c).multiplyScalar(1.5);
+    const sg = sunGroup.current;
+    if (sg) {
+      sg.position.set(s.sunPos[0], s.sunPos[1], s.sunPos[2]);
+      sg.scale.setScalar(s.sunScale);
+      sg.visible = s.sunOpacity > 0.01;
+      if (core.current) setRgb(core.current.color, s.sunColor).multiplyScalar(1.5);
       if (halo1.current) {
-        halo1.current.color.copy(tmp.c);
-        halo1.current.opacity = 0.2 * o;
+        setRgb(halo1.current.color, s.sunColor);
+        halo1.current.opacity = 0.7 * s.sunOpacity;
       }
       if (halo2.current) {
-        halo2.current.color.copy(tmp.c);
-        halo2.current.opacity = 0.09 * o;
+        setRgb(halo2.current.color, s.sunColor);
+        halo2.current.opacity = 0.32 * s.sunOpacity;
       }
     }
   });
 
   return (
     <>
-      <fog attach="fog" args={[first.fog, first.fogNear, first.fogFar]} />
+      <fog attach="fog" args={[0, first.fogNear, first.fogFar]} />
       <group ref={group}>
         <mesh renderOrder={-10} frustumCulled={false}>
           <sphereGeometry args={[100, 32, 20]} />
           <shaderMaterial uniforms={uniforms} vertexShader={SKY_VERT} fragmentShader={SKY_FRAG} side={THREE.BackSide} depthWrite={false} fog={false} />
         </mesh>
-        <StarPoints count={starCount} opacityRef={starMat} />
+        <StarPoints count={starCount} materialRef={starMat} />
         <group ref={sunGroup}>
           <mesh renderOrder={-8}>
-            <sphereGeometry args={[1, 24, 16]} />
+            <sphereGeometry args={[1, 32, 20]} />
             <meshBasicMaterial ref={core} toneMapped={false} fog={false} depthWrite={false} />
           </mesh>
-          <mesh scale={1.5} renderOrder={-8}>
-            <sphereGeometry args={[1, 18, 12]} />
-            <meshBasicMaterial ref={halo1} transparent depthWrite={false} fog={false} blending={THREE.AdditiveBlending} />
-          </mesh>
-          <mesh scale={2.6} renderOrder={-8}>
-            <sphereGeometry args={[1, 18, 12]} />
-            <meshBasicMaterial ref={halo2} transparent depthWrite={false} fog={false} blending={THREE.AdditiveBlending} />
-          </mesh>
+          {/* soft halos: camera-facing sprites with a smooth radial falloff (flat spheres would show hard rings) */}
+          <sprite scale={[4.2, 4.2, 1]} renderOrder={-8}>
+            <spriteMaterial ref={halo1} map={glow} transparent depthWrite={false} fog={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+          </sprite>
+          <sprite scale={[9, 9, 1]} renderOrder={-8}>
+            <spriteMaterial ref={halo2} map={glow} transparent depthWrite={false} fog={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+          </sprite>
         </group>
       </group>
-      <hemisphereLight ref={hemi} args={[first.hemiSky, first.hemiGround, first.hemiI]} />
-      <directionalLight ref={dir} position={first.keyPos} intensity={first.keyI} color={first.key} />
+      <hemisphereLight ref={hemi} args={[0xffffff, 0x000000, first.hemiI]} />
+      <directionalLight ref={dir} position={first.keyPos} intensity={first.keyI} />
     </>
   );
 }

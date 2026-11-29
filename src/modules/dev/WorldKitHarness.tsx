@@ -6,6 +6,7 @@ import { WorldStage, type SceneCtx } from '@/three/world/WorldStage';
 import { evenChapters } from '@/three/world/chapters';
 import { Rail, type RailKey } from '@/three/world/rail';
 import { useRailCamera, type CamOverride } from '@/three/world/useRailCamera';
+import { AtmosphereRig, type AtmoKey } from '@/three/world/AtmosphereRig';
 
 /**
  * DEVELOPMENT ONLY. A neutral reference scene that exercises the world kit on its own, so the kit can be tested and
@@ -35,6 +36,15 @@ export const HARNESS_KEYS: RailKey[] = [
   { at: 1, pos: [-6, 1.8, 4], look: [0, 1.4, 0], fov: 46 },
 ];
 const FLY_TO_CUBE: CamOverride = { pos: [0.6, 1.7, 3.4], look: [0, 1.2, 0], fov: 62 };
+
+/** Four very different skies, one per stop, so blending is easy to see: dusk, teal night, golden dawn, deep night. */
+const key = (at: number, k: Omit<AtmoKey, 'at'>): AtmoKey => ({ at, ...k });
+export const HARNESS_ATMO: AtmoKey[] = [
+  key(0, { skyTop: '#2b1a73', skyMid: '#a24a9c', skyBottom: '#ffb070', fog: '#8a4a8c', fogNear: 14, fogFar: 60, hemiSky: '#ffd0c0', hemiGround: '#4a2a7a', hemiI: 0.9, key: '#ffc890', keyI: 1.5, keyPos: [-8, 5, 8], stars: 0.15, sun: { pos: [-40, 12, -70], color: '#ffd9a0', scale: 5, opacity: 1 } }),
+  key(1 / 3, { skyTop: '#031a2e', skyMid: '#0f5a7a', skyBottom: '#3fd0b0', fog: '#0f4a66', fogNear: 12, fogFar: 50, hemiSky: '#a0e8e0', hemiGround: '#0a2a4a', hemiI: 0.7, key: '#a8f0e8', keyI: 1.1, keyPos: [8, 9, 4], stars: 0.8, sun: { pos: [30, 28, -72], color: '#e8fff4', scale: 3.4, opacity: 1 } }),
+  key(2 / 3, { skyTop: '#3a2a8c', skyMid: '#e8709a', skyBottom: '#ffe0a8', fog: '#e8a0b0', fogNear: 18, fogFar: 70, hemiSky: '#fff0d8', hemiGround: '#8a5aa0', hemiI: 1.0, key: '#fff0c0', keyI: 1.8, keyPos: [2, 14, 6], stars: 0.1, sun: { pos: [10, 8, -75], color: '#fff0b0', scale: 6, opacity: 1 } }),
+  key(1, { skyTop: '#02010f', skyMid: '#140a48', skyBottom: '#3a2a8c', fog: '#150d45', fogNear: 10, fogFar: 45, hemiSky: '#8f86ff', hemiGround: '#1a0f50', hemiI: 0.6, key: '#aab8ff', keyI: 1.0, keyPos: [-6, 12, 8], stars: 1, sun: { pos: [-28, 30, -68], color: '#fff1c7', scale: 3.2, opacity: 1 } }),
+];
 
 const PILLARS: [number, number, number][] = [[-4, 0, -2], [4, 0, -3], [-3, 0, 4], [3.5, 0, 3], [0, 0, -5], [-6, 0, 0], [6, 0, 0.5]];
 
@@ -72,9 +82,7 @@ function HarnessScene({ ctx, override }: { ctx: SceneCtx; override: CamOverride 
 
   return (
     <>
-      <color attach="background" args={['#241a6b']} />
-      <hemisphereLight args={['#c9d4ff', '#2a1b6e', 1]} />
-      <directionalLight position={[4, 8, 6]} intensity={1.4} />
+      <AtmosphereRig keys={HARNESS_ATMO} smooth={ctx.smooth} starCount={Math.round(900 * ctx.quality.particles)} />
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[9, 48]} />
         <meshStandardMaterial color="#6fd1a0" roughness={1} />
@@ -83,6 +91,13 @@ function HarnessScene({ ctx, override }: { ctx: SceneCtx; override: CamOverride 
         <boxGeometry args={[1.6, 1.6, 1.6]} />
         <meshStandardMaterial color="#ffb35c" roughness={0.6} />
       </mesh>
+      {/* glowing orbs: bright enough to bloom */}
+      {([[-2.2, 2.6, 1.5, '#ffd24a'], [2.4, 3.1, 0.6, '#ff9bd0'], [0.4, 3.6, -2, '#8fe3c0']] as const).map(([x, y, z, c]) => (
+        <mesh key={c} position={[x, y, z]}>
+          <sphereGeometry args={[0.28, 20, 14]} />
+          <meshStandardMaterial color={c} emissive={c} emissiveIntensity={3.2} />
+        </mesh>
+      ))}
       {PILLARS.map((p, i) => (
         <mesh key={i} position={[p[0], 1 + (i % 3) * 0.4, p[2]]}>
           <cylinderGeometry args={[0.35, 0.45, 2 + (i % 3) * 0.8, 12]} />

@@ -24,6 +24,11 @@ const en = {
   'mode.cloud': 'Cloud sync on',
   'empty.title': 'Nothing here yet',
   'world.skipScene': 'Skip the 3D scene',
+  'world.prev': 'Previous',
+  'world.next': 'Next',
+  'world.chapters': 'Story chapters',
+  'world.controls': 'Controls',
+  'world.controlsTitle': 'Keyboard and screen-reader controls',
 } as const;
 
 const ta: Partial<Record<keyof typeof en, string>> = {
@@ -37,6 +42,9 @@ const ta: Partial<Record<keyof typeof en, string>> = {
   'settings.language': 'மொழி',
   'loading.default': 'மின்னல் தூவிக்கொண்டிருக்கிறோம்…',
   'error.retry': 'மீண்டும் முயற்சி',
+  // Tamil below is a starter set and needs review by a fluent speaker before release.
+  'world.prev': 'முந்தைய',
+  'world.next': 'அடுத்த',
 };
 
 export type TKey = keyof typeof en;

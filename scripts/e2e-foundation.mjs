@@ -344,6 +344,91 @@ await step('F-T4 portrait screens get a wider field of view', async () => {
   await tall.ctx.close();
 });
 
+/* ====================== F-T5: atmosphere and effects ====================== */
+/** Average colour (0..255) of a screenshot region of the page, measured by decoding the image in the browser. */
+async function avgColor(page, clip) {
+  const buf = await page.screenshot({ clip, type: 'png' });
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let r = 0, gr = 0, b = 0;
+    const n = d.length / 4;
+    for (let i = 0; i < d.length; i += 4) {
+      r += d[i];
+      gr += d[i + 1];
+      b += d[i + 2];
+    }
+    return [r / n, gr / n, b / n];
+  }, buf.toString('base64'));
+}
+const colorDist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+const SKY = { x: 520, y: 70, width: 400, height: 110 }; // upper middle of the 1440x900 stage: sky, away from the HUD badge
+
+await step('F-T5 sky changes between the four chapters and blends smoothly between them (calm mode)', async () => {
+  const { ctx, page } = await newPage(CALM);
+  await openHarness(page);
+  const at = [];
+  for (const k of KEYS) {
+    await scrollToProgress(page, k.at);
+    await page.waitForTimeout(300);
+    at.push(await avgColor(page, SKY));
+    await shot(page, `F-T5-chapter-${at.length}`);
+  }
+  for (let i = 1; i < at.length; i++) expect(colorDist(at[i], at[i - 1]) > 40, `sky at chapter ${i + 1} should differ from chapter ${i} (distance ${colorDist(at[i], at[i - 1]).toFixed(1)})`);
+  // halfway between chapters 1 and 2 the sky is neither of them, and sits between them
+  await scrollToProgress(page, 1 / 6);
+  await page.waitForTimeout(300);
+  const mid = await avgColor(page, SKY);
+  const total = colorDist(at[0], at[1]);
+  const d0 = colorDist(mid, at[0]);
+  const d1 = colorDist(mid, at[1]);
+  expect(d0 > 8 && d1 > 8, `halfway sky should be a blend (distances ${d0.toFixed(1)} and ${d1.toFixed(1)})`);
+  expect(d0 < total * 1.1 && d1 < total * 1.1, `halfway sky should lie between the two (total ${total.toFixed(1)}, got ${d0.toFixed(1)}/${d1.toFixed(1)})`);
+  await ctx.close();
+});
+
+await step('F-T5 effects composer mounts on high and medium tiers and is absent on the low tier', async () => {
+  const hi = await newPage(CALM);
+  await openHarness(hi.page);
+  const tier = await hi.page.evaluate(() => document.querySelector('[data-post]')?.getAttribute('data-post'));
+  expect(tier === 'true', `default tier should mount the effects (data-post=${tier})`);
+  await hi.ctx.close();
+  const low = await newPage(CALM);
+  await openHarness(low.page, '?quality=low');
+  expect((await low.page.evaluate(() => document.querySelector('[data-post]')?.getAttribute('data-post'))) === 'false', 'low tier must not mount the composer');
+  expect((await low.page.getByTestId('harness-stage').getAttribute('data-fallback')) === 'false', 'low tier should still render 3D');
+  const f0 = await api(low.page, 'frames');
+  await low.page.waitForTimeout(800);
+  expect((await api(low.page, 'frames')) > f0 + 10, 'low tier should keep rendering');
+  await shot(low.page, 'F-T5-low-tier');
+  await low.ctx.close();
+});
+
+await step('F-T5 a still scene does not flash: brightness stays steady for four seconds', async () => {
+  const { ctx, page } = await newPage();
+  await openHarness(page);
+  await scrollToProgress(page, 0.5);
+  await page.mouse.move(720, 450);
+  await page.waitForTimeout(800);
+  const L = [];
+  const t0 = Date.now();
+  while (Date.now() - t0 < 4000) L.push(lum(await avgColor(page, { x: 320, y: 150, width: 800, height: 500 })));
+  const mean = L.reduce((a, b) => a + b, 0) / L.length;
+  let worst = 0;
+  for (let i = 1; i < L.length; i++) worst = Math.max(worst, Math.abs(L[i] - L[i - 1]) / Math.max(mean, 1));
+  expect(L.length >= 12, `expected at least 12 samples, got ${L.length}`);
+  expect(worst < 0.05, `brightness changed by ${(worst * 100).toFixed(1)}% between samples (limit 5%)`);
+  await ctx.close();
+});
+
 /* ============================== report ============================== */
 await browser.close();
 const failed = results.filter((r) => !r.ok);
