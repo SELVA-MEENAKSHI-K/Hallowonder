@@ -652,6 +652,110 @@ await step('F-T7 headings and buttons in Tamil still render (Fredoka is Latin-on
   await ctx.close();
 });
 
+/* ====================== F-T8: cast ====================== */
+const actors = (page) => page.evaluate(() => window.__hwHarness.actors());
+const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+await step('F-T8 starter friends walk around the cube, turn to face where they go, and wave when they stop', async () => {
+  const { ctx, page } = await newPage();
+  await openHarness(page, '?cast=2');
+  await page.waitForTimeout(600);
+  const first = await actors(page);
+  expect(first.length === 2, `expected 2 actors, got ${first.length}`);
+  expect(first.every((a) => a.id.startsWith('starter:')), `with no saved characters the cast should be the starter friends: ${first.map((a) => a.id)}`);
+  const seen = new Map(first.map((a) => [a.id, { moved: 0, paused: 0, waved: 0, wavedWhileWalking: 0, maxR: 0, prev: a, headings: new Set() }]));
+  for (let k = 0; k < 80; k++) {
+    await page.waitForTimeout(120);
+    for (const a of await actors(page)) {
+      const s = seen.get(a.id);
+      const step = d2(a, s.prev);
+      if (step > 0.004) s.moved += step;
+      else s.paused++;
+      if (a.waving) s.waved++;
+      if (a.waving && step > 0.004) s.wavedWhileWalking++;
+      s.maxR = Math.max(s.maxR, Math.hypot(a.x, a.z));
+      s.headings.add(Math.round(a.heading * 4));
+      s.prev = a;
+    }
+  }
+  for (const [id, s] of seen) {
+    expect(s.moved > 3, `${id} should walk (moved ${s.moved.toFixed(2)} units)`);
+    expect(s.paused >= 3, `${id} should stand still at waypoints (paused in ${s.paused} samples)`);
+    expect(s.waved >= 3, `${id} should wave while standing (waved in ${s.waved} samples)`);
+    expect(s.wavedWhileWalking <= 3, `${id} must not wave while walking (${s.wavedWhileWalking} samples)`);
+    expect(s.maxR < 4.4, `${id} should stay on its route near the cube (max radius ${s.maxR.toFixed(2)})`);
+    expect(s.headings.size >= 4, `${id} should turn as it walks round the route (${s.headings.size} distinct headings)`);
+  }
+  await shot(page, 'F-T8-cast-walking');
+  await ctx.close();
+});
+
+await step('F-T8 actors beyond the tier cap are drawn still and do not walk (6 on high, 2 on low)', async () => {
+  for (const [q, animated] of [['', 6], ['&quality=low', 2]]) {
+    const { ctx, page } = await newPage();
+    await openHarness(page, `?cast=7${q}`);
+    await page.waitForTimeout(800);
+    const a0 = await actors(page);
+    expect(a0.length === 7, `${q || 'default tier'}: expected 7 actors, got ${a0.length}`);
+    await page.waitForTimeout(2500);
+    const a1 = await actors(page);
+    const still = a1.filter((a) => a.still);
+    expect(still.length === 7 - animated, `${q || 'default tier'}: expected ${7 - animated} still actors, got ${still.length}`);
+    for (const a of a1) {
+      const before = a0.find((x) => x.id === a.id);
+      const moved = d2(a, before);
+      if (a.still) expect(moved < 0.001, `${q || 'default tier'}: still actor ${a.id} moved ${moved.toFixed(3)}`);
+      else expect(moved > 0.3 || a.waving, `${q || 'default tier'}: animated actor ${a.id} should be walking or waving`);
+    }
+    if (!q) await shot(page, 'F-T8-cast-seven');
+    await ctx.close();
+  }
+});
+
+await step('F-T8 saved characters and family members are the cast (broken records get defaults), and starters step aside', async () => {
+  const { ctx, page } = await newPage();
+  await page.addInitScript(() => {
+    const chars = [
+      { id: 'saved-1', name: 'Boo', species: 'ghost', color: '#ffffff', accent: '#7c4dff', costume: 'none', accessory: 'none', expression: 'happy', animation: 'wave', personality: 'x', catchphrase: 'y', createdAt: 1, updatedAt: 1 },
+      { id: 'saved-2', name: 'Broken', species: 'banana', color: '', expression: 99, animation: 'moonwalk' }, // corrupt record: must not crash the scene
+    ];
+    const fam = [{ id: 'fam-1', name: 'F', motto: '', homeStyle: 'cottage', homeColor: '#fff', homeLocation: 'x', activitiesDone: [], createdAt: 1, updatedAt: 1, members: [{ id: 'mem-1', name: 'Papa', role: 'parent', trait: 't', color: '#ff8a1f', species: 'pumpkin' }] }];
+    localStorage.setItem('hw.v1.ex_f.characters', JSON.stringify(chars));
+    localStorage.setItem('hw.v1.ex_f.families', JSON.stringify(fam));
+  });
+  await openHarness(page, '?cast=7');
+  await page.waitForTimeout(800);
+  const ids = (await actors(page)).map((a) => a.id).sort();
+  expect(JSON.stringify(ids) === JSON.stringify(['mem-1', 'saved-1', 'saved-2']), `cast should be the saved data, got ${JSON.stringify(ids)}`);
+  expect(!ids.some((i) => i.startsWith('starter:')), 'starter friends must step aside once the explorer has friends');
+  await shot(page, 'F-T8-cast-saved');
+  await ctx.close();
+});
+
+await step('F-T8 calm motion keeps actors walking, but more slowly', async () => {
+  const measure = async (opts) => {
+    const { ctx, page } = await newPage(opts);
+    await openHarness(page, '?cast=1');
+    await page.waitForTimeout(400);
+    let walked = 0;
+    let prev = (await actors(page))[0];
+    for (let k = 0; k < 25; k++) {
+      await page.waitForTimeout(100);
+      const a = (await actors(page))[0];
+      const step = d2(a, prev);
+      if (step < 0.5) walked += step;
+      prev = a;
+    }
+    await ctx.close();
+    return walked;
+  };
+  const normal = await measure({});
+  const calm = await measure(CALM);
+  expect(normal > 0.5, `normal actor should walk (${normal.toFixed(2)})`);
+  expect(calm > 0.1, `calm actor should still walk (${calm.toFixed(2)})`);
+  expect(calm < normal * 0.75, `calm actor should be slower (calm ${calm.toFixed(2)} vs normal ${normal.toFixed(2)})`);
+});
+
 /* ============================== report ============================== */
 await browser.close();
 const failed = results.filter((r) => !r.ok);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { chapterIndex, clamp01, evenChapters, locate, locateInto, scrollTarget, smootherstep, type Segment } from './chapters';
 import { Rail, type RailKey } from './rail';
-import { clampDt, damp } from './damp';
+import { clampDt, damp, dampAngle, wrapAngle } from './damp';
 
 describe('chapters', () => {
   const ats = [0, 0.25, 0.5, 1];
@@ -180,6 +180,26 @@ describe('damp', () => {
     expect(damp(3, 9, 5, 0)).toBe(3);
     expect(damp(3, 9, 5, -1)).toBe(3);
     expect(damp(3, 9, 0, 1)).toBe(3);
+  });
+
+  it('wraps angles into -PI..PI', () => {
+    expect(wrapAngle(0)).toBeCloseTo(0, 12);
+    expect(wrapAngle(3 * Math.PI)).toBeCloseTo(-Math.PI, 9);
+    expect(wrapAngle(-3 * Math.PI)).toBeCloseTo(-Math.PI, 9);
+    expect(wrapAngle(2 * Math.PI + 0.5)).toBeCloseTo(0.5, 9);
+    expect(wrapAngle(-2 * Math.PI - 0.5)).toBeCloseTo(-0.5, 9);
+  });
+
+  it('turns the short way round an angle', () => {
+    // from just below +PI to just above -PI is a tiny turn the long way would make huge
+    const a = dampAngle(Math.PI - 0.1, -Math.PI + 0.1, 5, 1 / 60);
+    expect(a).toBeGreaterThan(Math.PI - 0.1); // moved forward, through +PI
+    expect(dampAngle(1, 1, 5, 1)).toBe(1);
+    expect(dampAngle(1, 2, 0, 1)).toBe(1);
+    expect(dampAngle(1, 2, 5, 0)).toBe(1);
+    let v = 0;
+    for (let k = 0; k < 300; k++) v = dampAngle(v, 2.5, 8, 1 / 60);
+    expect(v).toBeCloseTo(2.5, 3);
   });
 
   it('clamps a frame time to 0..50 ms', () => {

@@ -9,6 +9,10 @@ import { useRailCamera, type CamOverride } from '@/three/world/useRailCamera';
 import { AtmosphereRig, type AtmoKey } from '@/three/world/AtmosphereRig';
 import { Pickable, pickableIds } from '@/three/world/Pickable';
 import { SignText } from '@/three/world/SignText';
+import { CastActor } from '@/three/cast/CastActor';
+import { animatedLimit } from '@/three/cast/cast';
+import { useCast } from '@/three/cast/useCast';
+import type { WalkPlan } from '@/three/cast/walker';
 import type { DockAction } from '@/three/world/ActionDock';
 
 /**
@@ -28,6 +32,8 @@ export interface HarnessApi {
   pickables: () => string[];
   screenOf: (id: string) => { x: number; y: number } | null;
   highlighted: () => string | null;
+  /** Every cast actor in the scene: where it is, which way it faces, whether it is drawn still, and whether it is waving. */
+  actors: () => { id: string; x: number; y: number; z: number; heading: number; still: boolean; waving: boolean }[];
 }
 declare global {
   interface Window {
@@ -78,8 +84,27 @@ function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProp
   latest.current = { ctx, highlightId };
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
+  const scene = useThree((s) => s.scene);
   const rail = useMemo(() => new Rail(HARNESS_KEYS), []);
   useRailCamera(rail, ctx.smooth, { calm: ctx.calm, override });
+
+  // The cast: ?cast=N shows N actors (none by default, at most 7). They walk and wave around the cube.
+  // They are off by default so a walking actor can never get in front of an object under test.
+  const wanted = Math.max(0, Math.min(7, Number(new URLSearchParams(window.location.search).get('cast') ?? 0) || 0));
+  const cast = useCast({ limit: wanted });
+  const plans = useMemo<WalkPlan[]>(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const r = 2.6 + (i % 3) * 0.9;
+        const pts = Array.from({ length: 6 }, (_, k) => {
+          const a = ((i % 2 ? -1 : 1) * k * Math.PI * 2) / 6 + i * 0.5;
+          return [Math.cos(a) * r, 0, Math.sin(a) * r] as [number, number, number];
+        });
+        return { points: pts, loop: true, pauseSec: 1.2, wave: true };
+      }),
+    [],
+  );
+  const animatedCap = animatedLimit(ctx.quality.quality);
 
   useEffect(() => {
     const dir = new THREE.Vector3();
@@ -96,6 +121,13 @@ function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProp
       },
       pickables: () => pickableIds(),
       highlighted: () => latest.current.highlightId,
+      actors: () => {
+        const out: ReturnType<HarnessApi['actors']> = [];
+        scene.traverse((o) => {
+          if (o.userData.actor) out.push({ id: String(o.userData.id), x: o.position.x, y: o.position.y, z: o.position.z, heading: o.rotation.y, still: !!o.userData.still, waving: !!o.userData.waving });
+        });
+        return out;
+      },
       screenOf: (id) => {
         const t = THINGS.find((x) => x.id === id);
         if (!t) return null;
@@ -109,7 +141,7 @@ function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProp
     return () => {
       delete window.__hwHarness;
     };
-  }, [camera, size]);
+  }, [camera, size, scene]);
 
   useFrame(() => {
     frames.current++;
@@ -130,6 +162,9 @@ function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProp
           <meshStandardMaterial color="#ffb35c" roughness={0.6} emissive="#ff8a1f" emissiveIntensity={lit('cube') ? 0.6 : 0} />
         </mesh>
       </Pickable>
+      {cast.map((m, i) => (
+        <CastActor key={m.id} member={m} plan={plans[i]} offsetSec={i * 2.5} animated={i < animatedCap} scale={0.9} />
+      ))}
       <SignText position={[0, 2.9, 3]} fontSize={0.34} maxWidth={6}>
         {'World kit sign\nFredoka, loaded locally'}
       </SignText>
