@@ -8,6 +8,7 @@ import { Rail, type RailKey } from '@/three/world/rail';
 import { useRailCamera, type CamOverride } from '@/three/world/useRailCamera';
 import { AtmosphereRig, type AtmoKey } from '@/three/world/AtmosphereRig';
 import { Pickable, pickableIds } from '@/three/world/Pickable';
+import { SignText } from '@/three/world/SignText';
 import type { DockAction } from '@/three/world/ActionDock';
 
 /**
@@ -129,6 +130,9 @@ function HarnessScene({ ctx, override, highlightId, onPick, onHover }: SceneProp
           <meshStandardMaterial color="#ffb35c" roughness={0.6} emissive="#ff8a1f" emissiveIntensity={lit('cube') ? 0.6 : 0} />
         </mesh>
       </Pickable>
+      <SignText position={[0, 2.9, 3]} fontSize={0.34} maxWidth={6}>
+        {'World kit sign\nFredoka, loaded locally'}
+      </SignText>
       {THINGS.slice(1).map((t) => (
         <Pickable key={t.id} id={t.id} onPick={onPick} onHover={onHover} position={t.pos}>
           <mesh scale={lit(t.id) ? 1.5 : 1}>

@@ -584,6 +584,74 @@ await step('F-T6 mobile: chapter controls sit above the bottom tab bar and can b
   await ctx.close();
 });
 
+/* ====================== F-T7: Fredoka and 3D sign text ====================== */
+await step('F-T7 Fredoka loads from local files only, on the real site and in a 3D sign, with no font CDN', async () => {
+  const { ctx, page } = await newPage();
+  const outside = [];
+  const fontFiles = [];
+  page.on('request', (r) => {
+    const u = r.url();
+    if (!u.startsWith(BASE) && !u.startsWith('data:') && !u.startsWith('blob:')) outside.push(u);
+    if (/\/fonts\//.test(u)) fontFiles.push(u.split('/fonts/')[1]);
+  });
+  await page.goto(BASE + '/world', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Fredoka' && f.status === 'loaded'), null, { timeout: 15000 });
+  const fam = await page.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily);
+  expect(/Fredoka/.test(fam), `h1 should use Fredoka, got ${fam}`);
+  const btnFam = await page.evaluate(() => getComputedStyle(document.querySelector('.btn') ?? document.body).fontFamily);
+  expect(/Fredoka/.test(btnFam), `buttons should use Fredoka, got ${btnFam}`);
+  expect(fontFiles.some((f) => f.endsWith('.woff2')), `a Fredoka .woff2 file should have been requested, saw ${JSON.stringify(fontFiles)}`);
+  await openHarness(page);
+  await page.waitForTimeout(2500);
+  expect(fontFiles.some((f) => f.endsWith('.woff')), `the 3D sign should request the local .woff file, saw ${JSON.stringify(fontFiles)}`);
+  expect(outside.length === 0, `no request may leave the site, saw ${JSON.stringify(outside.slice(0, 3))}`);
+  await shot(page, 'F-T7-sign-harness');
+  await ctx.close();
+});
+
+await step('F-T7 no horizontal overflow and no clipped top-bar buttons on real pages at six desktop widths', async () => {
+  const { ctx, page } = await newPage();
+  const routes = ['/world', '/happyhaunts', '/kindness', '/wonderfest', '/dreamland/world/london'];
+  const bad = [];
+  for (const w of [1024, 1280, 1366, 1440, 1536, 1920]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    for (const r of routes) {
+      await page.goto(BASE + r, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('heading', { level: 1 }).first().waitFor();
+      await page.waitForTimeout(500);
+      const m = await page.evaluate(() => {
+        const right = (sel) => document.querySelector(sel)?.getBoundingClientRect().right ?? 0;
+        return { over: document.documentElement.scrollWidth - innerWidth, gear: right('button[aria-label="Settings"]'), who: right('button[aria-label^="Explorer menu"]'), vw: innerWidth };
+      });
+      if (m.over > 2) bad.push(`${r} @${w}: overflow ${m.over}px`);
+      if (m.gear > m.vw || m.who > m.vw) bad.push(`${r} @${w}: top-bar button clipped (gear ${m.gear.toFixed(0)}, explorer ${m.who.toFixed(0)} of ${m.vw})`);
+    }
+  }
+  expect(bad.length === 0, bad.slice(0, 4).join(' | '));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(BASE + '/happyhaunts');
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  await page.waitForTimeout(1500);
+  await shot(page, 'F-T7-real-happyhaunts-desktop');
+  await page.goto(BASE + '/world');
+  await page.waitForTimeout(2500);
+  await shot(page, 'F-T7-real-hub-desktop');
+  await ctx.close();
+});
+
+await step('F-T7 headings and buttons in Tamil still render (Fredoka is Latin-only, so the system font takes over)', async () => {
+  const { ctx, page } = await newPage();
+  await page.addInitScript(() => localStorage.setItem('hw.v1.settings', JSON.stringify({ sound: false, calmMotion: false, locale: 'ta' })));
+  await page.goto(BASE + '/world', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  expect(lang === 'ta', `html lang should be ta, got ${lang}`);
+  const fam = await page.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily);
+  expect(/system-ui|Segoe UI|Trebuchet/.test(fam), `the stack must keep system fallbacks for scripts Fredoka lacks, got ${fam}`);
+  await ctx.close();
+});
+
 /* ============================== report ============================== */
 await browser.close();
 const failed = results.filter((r) => !r.ok);
