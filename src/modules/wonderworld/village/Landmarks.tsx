@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { Pickable } from '@/three/world/Pickable';
+import { SignText } from '@/three/world/SignText';
 import { toWorld, type LandmarkSet } from './landmarkSet';
 
 interface Props {
@@ -8,6 +10,14 @@ interface Props {
   /** The one landmark that is awake, or null. */
   awakeId: string | null;
   calm: boolean;
+  /** Touch or click on a landmark. */
+  onPick: (id: string) => void;
+  /** Pointer enters (id) or leaves (null) a landmark. */
+  onHover: (id: string | null) => void;
+  /** While entering, nothing can be touched. */
+  disabled: boolean;
+  /** The plaque line for each landmark. Only the awake landmark and its neighbours draw their text. */
+  plaques: Record<string, string>;
 }
 
 const damp = (cur: number, target: number, k: number) => cur + (target - cur) * k;
@@ -17,7 +27,7 @@ const damp = (cur: number, target: number, k: number) => cur + (target - cur) * 
  * a globe, balloons...). All of them share one solid mesh. A single warm light follows whichever landmark is awake.
  * Nothing is allocated per frame.
  */
-export function Landmarks({ set, awakeId, calm }: Props) {
+export function Landmarks({ set, awakeId, calm, onPick, onHover, disabled, plaques }: Props) {
   const wake = useRef<number[]>([]);
   const glowMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const animMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
@@ -27,6 +37,7 @@ export function Landmarks({ set, awakeId, calm }: Props) {
   const latest = useRef({ awakeId, calm });
   latest.current = { awakeId, calm };
   const ids = useMemo(() => set.items.map((i) => i.id), [set]);
+  const awakeIndex = set.items.findIndex((i) => i.id === awakeId);
   useEffect(() => {
     wake.current = set.items.map(() => 0);
   }, [set]);
@@ -127,6 +138,18 @@ export function Landmarks({ set, awakeId, calm }: Props) {
                 depthWrite={it.id !== 'families'}
               />
             </mesh>
+          )}
+          <Pickable id={it.id} onPick={onPick} onHover={onHover} disabled={disabled}>
+            {/* a generous invisible touch target (never drawn) */}
+            <mesh visible={false} position={[0, 4, 0]}>
+              <cylinderGeometry args={[it.hit, it.hit, 8, 10]} />
+              <meshBasicMaterial />
+            </mesh>
+          </Pickable>
+          {awakeIndex >= 0 && Math.abs(i - awakeIndex) <= 1 && plaques[it.id] && (
+            <SignText position={[it.plaque[0], it.plaque[1], it.plaque[2] + 0.04]} fontSize={0.17} maxWidth={1.5} color="#fff7e0" outlineColor="#5a2e12" outlineWidth={0.02}>
+              {plaques[it.id]}
+            </SignText>
           )}
         </group>
       ))}

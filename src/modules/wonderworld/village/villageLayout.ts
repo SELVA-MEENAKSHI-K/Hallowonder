@@ -52,7 +52,20 @@ export function gatePose(i: number): GatePose {
   return { x, y: villageGround(x, z), z, yaw: Math.atan2(-side, 0.55), side };
 }
 
-/** The arrival square, where the user's friends stroll and the signpost stands. */
+/** Where the camera ends its fly-through, in landmark space: how far in front of the landmark's centre it stops. */
+export const ENTER_Z = [3.1, 3.9, 2.5, 4.0, 3.2, 1.0, 3.6];
+
+/** The pose the camera flies to when entering landmark `i`: standing in its doorway, looking in. */
+export function enterPose(i: number): { pos: [number, number, number]; look: [number, number, number]; fov: number } {
+  const g = gatePose(i);
+  const c = Math.cos(g.yaw);
+  const s = Math.sin(g.yaw);
+  const at = (x: number, z: number): [number, number] => [g.x + x * c + z * s, g.z - x * s + z * c];
+  const [px, pz] = at(0, ENTER_Z[i]);
+  const [lx, lz] = at(0, -3);
+  return { pos: [px, g.y + 1.9, pz], look: [lx, g.y + 1.9, lz], fov: 68 };
+}
+
 /** How high the camera looks at each landmark (taller landmarks are framed higher). */
 export const LOOK_Y = [3.6, 3.2, 5.2, 3.6, 3.6, 3.6, 4.4];
 
@@ -168,7 +181,7 @@ export function villageLayout(density: number): VillageLayout {
  * Camera stops: an overview of the village from above the arrival square, then one stop per landmark, standing on the road
  * and looking sideways at it. `ats` are the eight chapter positions (0..1).
  */
-export function villageRailKeys(ats: readonly number[]): RailKey[] {
+export function villageRailKeys(ats: readonly number[], back = 1, lookDrop = 0): RailKey[] {
   const keys: RailKey[] = [];
   const az = PATH_START;
   keys.push({ at: ats[0], pos: [pathX(az) + 1.2, villageGround(pathX(az), az) + 6.8, az], look: [pathX(-6), 2.6, -6], fov: 54 });
@@ -178,5 +191,11 @@ export function villageRailKeys(ats: readonly number[]): RailKey[] {
     const cx = pathX(cz) - g.side * 0.8;
     keys.push({ at: ats[i + 1], pos: [cx, villageGround(cx, cz) + 2.9, cz], look: [g.x - g.side * 0.6, g.y + LOOK_Y[i], g.z], fov: 52 });
   }
-  return keys;
+  if (back === 1 && lookDrop === 0) return keys;
+  // standing further back (for tall, narrow screens) along the line of sight keeps each landmark in frame
+  return keys.map((k) => ({
+    ...k,
+    pos: [k.look[0] + (k.pos[0] - k.look[0]) * back, k.look[1] + (k.pos[1] - k.look[1]) * back, k.look[2] + (k.pos[2] - k.look[2]) * back] as [number, number, number],
+    look: [k.look[0], k.look[1] - lookDrop, k.look[2]] as [number, number, number],
+  }));
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { pathX } from '@/lib/terrain';
 import { translate } from '@/lib/i18n';
@@ -14,6 +15,7 @@ import { makeGlow } from '@/three/kit/glowTexture';
 import type { V3 } from '@/three/kit/builders';
 import { buildVillage } from './dressing';
 import { SkyProps } from './SkyProps';
+import { CAST_LIMIT, SquareCast } from './SquareCast';
 import { Landmarks } from './Landmarks';
 import { Resident } from './Resident';
 import { buildLandmarks } from './landmarkSet';
@@ -26,6 +28,13 @@ interface Props {
   override: CamOverride | null;
   /** A landmark the pointer or keyboard focus is on. It wins over the chapter. */
   hoverId?: string | null;
+  /** Touch or click on a landmark, and pointer enter or leave. */
+  onPick?: (id: string) => void;
+  onHover?: (id: string | null) => void;
+  /** True while the camera is flying into a doorway. */
+  entering?: boolean;
+  /** The plaque line for each landmark. */
+  plaques?: Record<string, string>;
 }
 
 /** Where fireflies start: along the whole road, low over the ground. */
@@ -39,7 +48,10 @@ const spawn = (rand: () => number): V3 => {
  * The WonderWorld village: ground, road, cottages, trees, lamps, flowers, pumpkins, the signpost and the sky.
  * The seven landmarks are added by `VillageScene` in later tasks. The camera and sky follow the scroll.
  */
-export function VillageScene({ ctx, override, hoverId = null }: Props) {
+const NOOP = () => undefined;
+const NO_PLAQUES: Record<string, string> = {};
+
+export function VillageScene({ ctx, override, hoverId = null, onPick = NOOP, onHover = NOOP, entering = false, plaques = NO_PLAQUES }: Props) {
   const locale = useSettings((s) => s.locale);
   const quality = ctx.quality.quality;
   const set = useMemo(() => buildVillage(quality), [quality]);
@@ -52,7 +64,9 @@ export function VillageScene({ ctx, override, hoverId = null }: Props) {
   const awakeItem = landmarks.items.find((i) => i.id === awakeId) ?? null;
   const glow = useMemo(() => makeGlow(), []);
   useEffect(() => () => glow.dispose(), [glow]);
-  const rail = useMemo(() => new Rail(villageRailKeys(ctx.chapters.map((c) => c.at))), [ctx.chapters]);
+  const size = useThree((s) => s.size);
+  const portrait = size.width / size.height < 0.8;
+  const rail = useMemo(() => new Rail(villageRailKeys(ctx.chapters.map((c) => c.at), portrait ? 1.5 : 1, portrait ? 2.2 : 0)), [ctx.chapters, portrait]);
   useRailCamera(rail, ctx.smooth, { calm: ctx.calm, override });
 
   const signY = villageGround(SIGNPOST.x, SIGNPOST.z) + 3.0;
@@ -71,10 +85,10 @@ export function VillageScene({ ctx, override, hoverId = null }: Props) {
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
       <SoftShadows blobs={blobs} glow={glow} ground={villageGround} />
-      <Landmarks set={landmarks} awakeId={awakeId} calm={ctx.calm} />
+      <Landmarks set={landmarks} awakeId={awakeId} calm={ctx.calm} onPick={onPick} onHover={onHover} disabled={entering} plaques={plaques} />
       {awakeItem && <Resident id={awakeItem.id} door={awakeItem.door} />}
       <Fireflies count={Math.max(30, Math.round(160 * ctx.quality.particles))} calm={ctx.calm} glow={glow} spawn={spawn} seed={4242} />
-      <SkyProps calm={ctx.calm} />
+      <SkyProps calm={ctx.calm} />`n      <SquareCast limit={CAST_LIMIT[quality]} />
       <SignText position={signAt} rotation={[0, SIGNPOST.yaw, 0]} fontSize={0.27} maxWidth={3.5} color="#fff7e0" outlineColor="#5a2e12">
         {translate('ww.sign', locale)}
       </SignText>

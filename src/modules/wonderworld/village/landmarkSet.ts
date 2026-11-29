@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { flat, merge, xf } from '@/three/world/geom';
 import type { Blob, V3 } from '@/three/kit/builders';
 import { gatePose, type GatePose } from './villageLayout';
+import { box } from './gateways/trim';
 import { GATEWAYS } from './gatewayData';
 import type { LParts } from './gateways/trim';
 import { buildGhostHouse } from './gateways/ghostHouse';
@@ -35,7 +36,13 @@ export interface LandmarkItem {
   /** In front of the door, in landmark space. */
   door: V3;
   light: THREE.Color;
+  /** Where the plaque text sits, in landmark space. */
+  plaque: V3;
+  /** Radius of the invisible touch target. */
+  hit: number;
 }
+
+const HIT: Record<string, number> = { happyhaunts: 3.4, families: 3.7, dreamland: 3.1, kindness: 4.1, studio: 4.0, memory: 3.7, wonderfest: 4.6 };
 
 export interface LandmarkSet {
   /** Every landmark's static solid parts, already placed in the world: one draw call. */
@@ -62,6 +69,11 @@ export function buildLandmarks(): LandmarkSet {
     if (!build) continue;
     const pose = gatePose(g.index);
     const p = build();
+    // a small wooden plaque board in the front yard (the text is drawn on it in the scene)
+    const plaque: V3 = [2.6, 1.25, p.door[2] - 0.9];
+    box(p, [0.12, 1.0, 0.12], [plaque[0], 0.5, plaque[2] - 0.05], '#7a4b2a');
+    box(p, [1.8, 0.85, 0.1], [plaque[0], plaque[1], plaque[2] - 0.06], '#a8693f');
+    box(p, [1.64, 0.7, 0.12], [plaque[0], plaque[1], plaque[2] - 0.05], '#c98a52');
     // a grassy mound under the building, so it never floats on a slope
     p.solid.push(xf(flat(new THREE.CylinderGeometry(3.6, 4.6, 1.8, 24), '#7fdca0'), [0, -0.75, 0]));
     const solid = merge(p.solid);
@@ -80,6 +92,8 @@ export function buildLandmarks(): LandmarkSet {
       pivot: p.pivot,
       door: p.door,
       light: new THREE.Color(p.light),
+      plaque,
+      hit: HIT[g.id] ?? 3.6,
     });
   }
   const solid = merge(solids);
