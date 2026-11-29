@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { flat, paint } from '@/three/world/geom';
-import { color, lampPost } from '@/three/kit/builders';
+import { color } from '@/three/kit/builders';
 import { archDoor, ball, bulb, cone, cyl, lit, moving, newLParts, type LParts } from './trim';
 
 /**
@@ -45,7 +45,6 @@ export function buildGhostHouse(): LParts {
     ball(p, 0.42, [s * 2.95, 0.38, 1.7], '#8fe3c0', [1, 0.85, 1]);
     for (let k = 0; k < 4; k++) bulb(p, [s * (2.2 + k * 0.17), 0.95 + (k % 2) * 0.12, 2.8 + (k % 2) * 0.15], ['#ffb3d1', '#ffd24a', '#ffffff', '#b9a4ff'][k], 0.09, 1.6);
   });
-  [-1, 1].forEach((s) => lampPost(s * 1.9, 3.5, p));
   p.blobs.push({ x: 0, z: 0, r: 3.6 });
 
   // the weathervane: a pole and, moving, a little ghost

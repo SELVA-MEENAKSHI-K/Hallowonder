@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { bladeGeometry, flat } from '@/three/world/geom';
-import { lampPost, patchPumpkin } from '@/three/kit/builders';
+import { patchPumpkin } from '@/three/kit/builders';
 import { archDoor, archSlab, ball, bulb, cyl, lit, moving, newLParts, picketFence, ribbedBall, torus, vine, type LParts } from './trim';
 
 /**
@@ -49,7 +49,6 @@ export function buildPumpkinCottage(): LParts {
   patchPumpkin(-4.5, 2.2, 0.42, '#ffe3b0', p, ground);
   patchPumpkin(4.0, 2.7, 0.55, '#ff8a1f', p, ground);
   patchPumpkin(3.3, 3.6, 0.38, '#ffd24a', p, ground);
-  [-1, 1].forEach((s) => lampPost(s * 2.2, 4.6, p));
   p.blobs.push({ x: 0, z: 0, r: 3.8 });
 
   // chimney smoke: three soft puffs

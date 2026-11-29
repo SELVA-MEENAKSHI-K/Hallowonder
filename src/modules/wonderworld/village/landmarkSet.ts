@@ -7,11 +7,19 @@ import type { LParts } from './gateways/trim';
 import { buildGhostHouse } from './gateways/ghostHouse';
 import { buildPumpkinCottage } from './gateways/pumpkinCottage';
 import { buildGlobeTower } from './gateways/globeTower';
+import { buildCarnivalTent } from './gateways/carnivalTent';
+import { buildArtStudio } from './gateways/artStudio';
+import { buildGardenArch } from './gateways/gardenArch';
+import { buildFestivalStage } from './gateways/festivalStage';
 
 const BUILDERS: Record<string, () => LParts> = {
   happyhaunts: buildGhostHouse,
   families: buildPumpkinCottage,
   dreamland: buildGlobeTower,
+  kindness: buildCarnivalTent,
+  studio: buildArtStudio,
+  memory: buildGardenArch,
+  wonderfest: buildFestivalStage,
 };
 
 /** One landmark ready to draw: its pose, its glowing part, its moving part and where things go. */

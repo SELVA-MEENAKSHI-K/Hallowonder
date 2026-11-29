@@ -54,7 +54,7 @@ export function gatePose(i: number): GatePose {
 
 /** The arrival square, where the user's friends stroll and the signpost stands. */
 /** How high the camera looks at each landmark (taller landmarks are framed higher). */
-export const LOOK_Y = [3.6, 3.2, 5.2, 3.4, 3.8, 3.4, 3.8];
+export const LOOK_Y = [3.6, 3.2, 5.2, 3.6, 3.6, 3.6, 4.4];
 
 /** The arrival square, where the user's friends stroll and the signpost stands. */
 export const SQUARE = { x: pathX(15) - 0.4, z: 15, r: 4.6 };

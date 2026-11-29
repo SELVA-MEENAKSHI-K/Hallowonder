@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { flat, paint } from '@/three/world/geom';
-import { color, lampPost } from '@/three/kit/builders';
+import { color } from '@/three/kit/builders';
 import { archDoor, ball, bulb, cone, cyl, lit, moving, newLParts, torus, type LParts, box } from './trim';
 
 /** A globe painted with oceans, green and golden continents and white ice caps, by latitude and longitude. */
@@ -74,7 +74,6 @@ export function buildGlobeTower(): LParts {
   cyl(p, [0.3, 0.3], 0.18, [3.55, 2.65, 0.9], '#8a7fb8', 10, [0.95, 0.5, 0]);
   [0, 2.1, 4.2].forEach((a) => cyl(p, [0.04, 0.05], 1.4, [3.0 + Math.sin(a) * 0.35, 0.7, 1.5 + Math.cos(a) * 0.35], '#6a5a8a', 5, [Math.cos(a) * 0.22, 0, -Math.sin(a) * 0.22]));
   ball(p, 0.4, [2.9, 0.4, 3.0], '#8fe3c0', [1, 0.8, 1]);
-  [-1, 1].forEach((s) => lampPost(s * 2.1, 3.7, p));
   cone(p, 0.5, 0.9, [-3.0, 0.45, 2.4], '#6fdcb0', 6);
   p.blobs.push({ x: 0, z: 0, r: 3.4 });
   return p;

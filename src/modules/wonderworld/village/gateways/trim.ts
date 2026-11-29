@@ -176,3 +176,45 @@ export function picketFence(p: LParts, centre: V3, radius: number, from: number,
     p.solid.push(xf(flat(new THREE.BoxGeometry(len, 0.05, 0.05), hex), [(x0 + x1) / 2, centre[1] + h * 0.6, (z0 + z1) / 2], 1, [0, Math.atan2(-(z1 - z0), x1 - x0), 0]));
   }
 }
+
+/**
+ * Hard-edged vertical stripes on a cylinder or cone (a circus tent, a pole). Each triangle gets one colour from the angle of its middle,
+ * so the stripes do not blur. `count` is the number of stripes of each colour pair around the shape.
+ */
+export function stripedRound(g: THREE.BufferGeometry, count: number, hexA: string, hexB: string): THREE.BufferGeometry {
+  const ng = g.toNonIndexed();
+  g.dispose();
+  const pos = ng.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  const a = color(hexA);
+  const b = color(hexB);
+  for (let t = 0; t < pos.count; t += 3) {
+    let cx = 0;
+    let cz = 0;
+    for (let k = 0; k < 3; k++) {
+      cx += pos.getX(t + k);
+      cz += pos.getZ(t + k);
+    }
+    const ang = Math.atan2(cz, cx) + Math.PI;
+    const c = Math.floor((ang / (Math.PI * 2)) * count * 2 + 1e-6) % 2 === 0 ? a : b;
+    for (let k = 0; k < 3; k++) {
+      col[(t + k) * 3] = c.r;
+      col[(t + k) * 3 + 1] = c.g;
+      col[(t + k) * 3 + 2] = c.b;
+    }
+  }
+  ng.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return ng;
+}
+
+/** A triangular gable end (the end wall of a pitched roof), base at y = 0, extruded along +z. */
+export function gableSlab(w: number, h: number, depth: number): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, 0);
+  s.lineTo(w / 2, 0);
+  s.lineTo(0, h);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
+  g.computeVertexNormals();
+  return g;
+}

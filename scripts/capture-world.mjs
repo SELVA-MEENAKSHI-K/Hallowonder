@@ -61,7 +61,7 @@ async function measure(page) {
 
 async function open(page) {
   await page.goto(BASE + ROUTE + QUERY, { waitUntil: 'domcontentloaded' });
-  await page.getByTestId('harness-stage').waitFor();
+  await page.getByTestId(process.env.TESTID ?? 'harness-stage').waitFor();
   await page.waitForFunction(() => !!window.__hwPerf, null, { timeout: 15000 });
   await page.waitForTimeout(Number(process.env.WARMUP ?? 6000)); // the first seconds include shader compiles and text glyph generation
 }
@@ -76,7 +76,7 @@ for (const [name, opts] of Object.entries(profiles)) {
   await ctx.addInitScript(seed);
   await open(page);
   const rows = [];
-  for (const p of [0, 0.25, 0.5, 0.75, 1, 0]) {
+  for (const p of process.env.POINTS ? process.env.POINTS.split(',').map(Number) : [0, 0.25, 0.5, 0.75, 1, 0]) {
     await scrollToProgress(page, p);
     const m = await measure(page);
     rows.push({ progress: p, ...m });
@@ -122,8 +122,8 @@ for (const [name, opts] of Object.entries(profiles)) {
     localStorage.setItem('hw.v1.current', 'ex_f');
   });
   await page.goto(BASE + ROUTE + '?cast=2', { waitUntil: 'domcontentloaded' });
-  await page.getByTestId('harness-stage').waitFor();
-  await page.waitForFunction(() => !!window.__hwHarness);
+  await page.getByTestId(process.env.TESTID ?? 'harness-stage').waitFor();
+  if (!process.env.TESTID) await page.waitForFunction(() => !!window.__hwHarness);
   await page.waitForTimeout(1500);
   out.silent = await page.evaluate(() => typeof window.__hwPerf === 'undefined');
   await ctx.close();

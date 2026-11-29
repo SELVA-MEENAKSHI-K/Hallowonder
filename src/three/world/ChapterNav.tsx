@@ -12,12 +12,14 @@ export function ChapterNav({ chapters, index, onGo }: { chapters: Chapter[]; ind
   const last = chapters.length - 1;
   const prevLabel = chapters[Math.max(0, index - 1)]?.label ?? '';
   const nextLabel = chapters[Math.min(last, index + 1)]?.label ?? '';
+  // With many chapters the dots cannot fit a phone: show the chapter name between the arrows there, and the dots from md up.
+  const many = chapters.length > 5;
   return (
     <nav aria-label={translate('world.chapters', locale)} className="pointer-events-auto glass-dark flex max-w-full items-center gap-2 px-2" data-testid="chapter-nav">
       <button type="button" className="btn btn-ghost btn-icon" onClick={() => onGo(index - 1)} disabled={index <= 0} aria-label={`${translate('world.prev', locale)}: ${prevLabel}`} data-testid="chapter-prev">
         <span aria-hidden="true">◀</span>
       </button>
-      <ol className="flex items-center gap-2">
+      <ol className={many ? 'hidden items-center gap-2 md:flex' : 'flex items-center gap-2'}>
         {chapters.map((c, i) => (
           <li key={c.id}>
             <button type="button" onClick={() => onGo(i)} aria-label={c.label} aria-current={i === index ? 'step' : undefined} className="grid h-12 w-8 place-items-center" data-testid={`chapter-dot-${c.id}`}>
@@ -26,7 +28,7 @@ export function ChapterNav({ chapters, index, onGo }: { chapters: Chapter[]; ind
           </li>
         ))}
       </ol>
-      <span className="hidden min-w-[7rem] px-1 text-center font-display text-base font-bold sm:block" aria-hidden="true" data-testid="chapter-label">
+      <span className={`min-w-[7rem] px-1 text-center font-display text-base font-bold ${many ? 'block md:hidden' : 'hidden sm:block'}`} aria-hidden="true" data-testid="chapter-label">
         {chapters[index]?.label}
       </span>
       <button type="button" className="btn btn-ghost btn-icon" onClick={() => onGo(index + 1)} disabled={index >= last} aria-label={`${translate('world.next', locale)}: ${nextLabel}`} data-testid="chapter-next">
