@@ -20,7 +20,6 @@
   "exclude": [
     "src/three/scenes/village",
     "src/three/world/AtmosphereRig.tsx",
-    "src/three/world/WorldStage.tsx",
-    "src/three/world/world.test.ts"
+    "src/three/world/WorldStage.tsx"
   ]
 }
