@@ -429,6 +429,161 @@ await step('F-T5 a still scene does not flash: brightness stays steady for four 
   await ctx.close();
 });
 
+/* ====================== F-T6: accessibility components ====================== */
+async function tabTo(page, testId, { max = 80, shift = false } = {}) {
+  for (let k = 0; k < max; k++) {
+    await page.keyboard.press(shift ? 'Shift+Tab' : 'Tab');
+    if (await page.evaluate((id) => document.activeElement?.getAttribute('data-testid') === id, testId)) return;
+  }
+  throw new Error(`could not reach "${testId}" with the keyboard`);
+}
+const activeId = (page) => page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? null);
+const NAMES = ['first', 'second', 'third', 'fourth'];
+
+await step('F-T6 chapter controls work from the keyboard alone and announce each chapter', async () => {
+  const { ctx, page } = await newPage(CALM);
+  await openHarness(page);
+  expect(await page.getByTestId('chapter-prev').isDisabled(), 'Previous must be disabled on the first chapter');
+  await tabTo(page, 'chapter-next');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  expect((await api(page, 'index')) === 1, 'Next should go to chapter 2');
+  expect((await page.getByTestId('chapter-live').innerText()) === 'Second stop', 'live region should announce the chapter');
+  expect((await page.getByTestId('chapter-dot-second').getAttribute('aria-current')) === 'step', 'current dot needs aria-current');
+  expect((await page.getByTestId('chapter-dot-first').getAttribute('aria-current')) === null, 'other dots must not be current');
+  expect((await page.getByTestId('chapter-label').innerText()) === 'Second stop', 'visible label should follow');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  expect((await api(page, 'index')) === 2, 'Next again should go to chapter 3');
+  await tabTo(page, 'chapter-prev', { shift: true, max: 12 });
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  expect((await api(page, 'index')) === 1, 'Previous should go back to chapter 2');
+  await tabTo(page, 'chapter-dot-fourth');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  expect((await api(page, 'index')) === 3, 'a chapter dot should jump straight to its chapter');
+  expect(await page.getByTestId('chapter-next').isDisabled(), 'Next must be disabled on the last chapter');
+  for (const [i, n] of NAMES.entries()) expect((await page.getByTestId(`chapter-dot-${n}`).getAttribute('aria-label')) === ['First stop', 'Second stop', 'Third stop', 'Fourth stop'][i], `dot ${n} needs its accessible name`);
+  await ctx.close();
+});
+
+await step('F-T6 every control is at least 48 px tall; chapter buttons are at least 32 px wide with 8 px gaps (desktop and mobile)', async () => {
+  for (const opts of [{}, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]) {
+    const { ctx, page } = await newPage(opts);
+    await openHarness(page);
+    await page.getByTestId('dock-toggle').click();
+    const m = await page.evaluate(() => {
+      const boxes = (sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return { h: r.height, w: r.width, x: r.x, id: e.getAttribute('data-testid') || e.textContent.trim().slice(0, 20) }; });
+      const controls = boxes('[data-testid=chapter-nav] button, [data-testid=dock-toggle], [data-testid=dock-panel] button, [data-testid=harness-fly]');
+      const dots = boxes('[data-testid^=chapter-dot-]').sort((a, b) => a.x - b.x);
+      return { controls, dots };
+    });
+    const label = opts.isMobile ? 'mobile' : 'desktop';
+    expect(m.controls.length >= 10, `${label}: expected at least 10 controls, found ${m.controls.length}`);
+    for (const c of m.controls) expect(c.h >= 47.5, `${label}: control "${c.id}" is only ${c.h.toFixed(1)}px tall`);
+    for (const d of m.dots) expect(d.w >= 31.5, `${label}: dot ${d.id} is only ${d.w.toFixed(1)}px wide`);
+    for (let i = 1; i < m.dots.length; i++) expect(m.dots[i].x - (m.dots[i - 1].x + m.dots[i - 1].w) >= 7.5, `${label}: dots ${i} and ${i + 1} are closer than 8px`);
+    await ctx.close();
+  }
+});
+
+await step('F-T6 the dock offers exactly the touchable objects, focus highlights the object, and Enter performs the action', async () => {
+  const { ctx, page } = await newPage(CALM);
+  await openHarness(page);
+  await tabTo(page, 'dock-toggle');
+  expect((await page.getByTestId('dock-toggle').getAttribute('aria-expanded')) === 'false', 'dock should start closed');
+  await page.keyboard.press('Enter');
+  expect((await page.getByTestId('dock-toggle').getAttribute('aria-expanded')) === 'true', 'Enter should open the dock');
+  const pick = (await api(page, 'pickables')).sort();
+  const dock = (await page.locator('[data-testid^="dock-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')))).filter((t) => t !== 'dock-toggle' && t !== 'dock-panel').map((t) => t.replace('dock-', '')).sort();
+  expect(pick.length === 4, `expected 4 touchable objects, found ${JSON.stringify(pick)}`);
+  expect(JSON.stringify(pick) === JSON.stringify(dock), `dock actions ${JSON.stringify(dock)} must equal touchable objects ${JSON.stringify(pick)}`);
+  const names = await page.locator('[data-testid^="dock-"]:not([data-testid="dock-toggle"]):not([data-testid="dock-panel"])').evaluateAll((els) => els.map((e) => e.textContent.trim()));
+  expect(names.every((n) => n.length > 3) && new Set(names).size === names.length, `dock items need unique accessible names: ${JSON.stringify(names)}`);
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150); // the 3D side of React commits a moment after the DOM
+  expect((await api(page, 'highlighted')) === 'cube', `focusing the first item should highlight the cube (focused: ${await activeId(page)}, highlighted: ${await api(page, 'highlighted')})`);
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150);
+  expect((await api(page, 'highlighted')) === 'orb-gold', `focusing the next item should move the highlight (focused: ${await activeId(page)}, highlighted: ${await api(page, 'highlighted')})`);
+  await page.keyboard.press('Enter');
+  expect((await page.getByTestId('harness-picked').innerText()).includes('orb-gold'), 'Enter on a dock item should perform its action');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150);
+  expect((await api(page, 'highlighted')) === null, `tabbing out of the dock should clear the highlight (focused: ${await activeId(page)})`);
+  await ctx.close();
+});
+
+await step('F-T6 touching real 3D objects works: pointer cursor, highlight, click action, and the cursor resets', async () => {
+  const { ctx, page } = await newPage(CALM);
+  await openHarness(page);
+  await page.waitForTimeout(500);
+  for (const id of ['cube', 'orb-gold', 'orb-pink', 'orb-mint']) {
+    const p = await page.evaluate((id) => window.__hwHarness.screenOf(id), id);
+    expect(p && p.x > 260 && p.x < 1380 && p.y > 140 && p.y < 880, `${id} should be on screen, got ${JSON.stringify(p)}`);
+    await page.mouse.move(p.x, p.y);
+    await page.waitForTimeout(150);
+    expect((await page.evaluate(() => document.body.style.cursor)) === 'pointer', `${id}: cursor should be a pointer on hover`);
+    expect((await api(page, 'highlighted')) === id, `${id}: should highlight on hover`);
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(150);
+    expect((await page.getByTestId('harness-picked').innerText()).includes(id), `${id}: click should perform its action`);
+    await page.mouse.move(720, 840);
+    await page.waitForTimeout(150);
+    expect((await page.evaluate(() => document.body.style.cursor)) === '', `${id}: cursor should reset when leaving`);
+    expect((await api(page, 'highlighted')) === null, `${id}: highlight should clear when leaving`);
+  }
+  await shot(page, 'F-T6-desktop-chapter-1');
+  await ctx.close();
+});
+
+await step('F-T6 text on the dark panels meets 4.5:1 contrast even over a white sky', async () => {
+  const { ctx, page } = await newPage();
+  await openHarness(page);
+  await page.getByTestId('dock-toggle').click();
+  const res = await page.evaluate(() => {
+    const parse = (c) => c.match(/[\d.]+/g).map(Number);
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const out = {};
+    const panel = document.querySelector('[data-testid=chapter-nav]');
+    const [r, g, b, a = 1] = parse(getComputedStyle(panel).backgroundColor);
+    // worst case: the translucent panel sits on pure white
+    const bg = [r, g, b].map((c) => c * a + 255 * (1 - a));
+    const Lbg = L(...bg);
+    const ratio = (rgb) => { const Lt = L(...rgb); const [hi, lo] = Lt > Lbg ? [Lt, Lbg] : [Lbg, Lt]; return (hi + 0.05) / (lo + 0.05); };
+    out.white = ratio([255, 255, 255]);
+    out.lavender = ratio([185, 164, 255]);
+    out.gold = ratio([255, 210, 74]);
+    out.alpha = a;
+    return out;
+  });
+  expect(res.white >= 4.5, `white on the panel over white: ${res.white.toFixed(2)}:1`);
+  expect(res.lavender >= 4.5, `lavender on the panel over white: ${res.lavender.toFixed(2)}:1`);
+  expect(res.gold >= 4.5, `gold on the panel over white: ${res.gold.toFixed(2)}:1`);
+  await ctx.close();
+});
+
+await step('F-T6 mobile: chapter controls sit above the bottom tab bar and can be tapped', async () => {
+  const { ctx, page } = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await openHarness(page);
+  const m = await page.evaluate(() => {
+    const nav = document.querySelector('[data-testid=chapter-nav]').getBoundingClientRect();
+    const tabs = document.querySelector('nav[aria-label="Quick navigation"]').getBoundingClientRect();
+    return { navBottom: nav.bottom, navLeft: nav.left, navRight: nav.right, tabsTop: tabs.top, vw: innerWidth };
+  });
+  expect(m.navBottom <= m.tabsTop - 4, `chapter controls (${m.navBottom.toFixed(0)}) must end above the tab bar (${m.tabsTop.toFixed(0)})`);
+  expect(m.navLeft >= 0 && m.navRight <= m.vw, `chapter controls must fit the width (${m.navLeft.toFixed(0)}..${m.navRight.toFixed(0)} of ${m.vw})`);
+  await page.getByTestId('chapter-next').tap();
+  await page.waitForTimeout(1800);
+  expect((await api(page, 'index')) === 1, 'tapping Next should move to chapter 2');
+  await shot(page, 'F-T6-mobile-chapter-2');
+  await ctx.close();
+});
+
 /* ============================== report ============================== */
 await browser.close();
 const failed = results.filter((r) => !r.ok);

@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState, type MutableRefObject, typ
 import { SceneCanvas, useQuality, type CamConfig } from '../SceneCanvas';
 import { useSettings } from '@/store/useSettings';
 import { translate } from '@/lib/i18n';
+import { ActionDock, type DockAction } from './ActionDock';
+import { ChapterNav } from './ChapterNav';
 import { ProgressSmoother } from './ProgressSmoother';
 import { WorldEffects } from './WorldEffects';
 import { useScrollDirector } from './useScrollDirector';
@@ -47,6 +49,10 @@ interface Props {
   background?: string;
   /** Bloom strength (default 0.9). */
   bloom?: number;
+  /** Everything that can be done in the scene, as real buttons and links (the keyboard twin). Every Pickable needs one. */
+  actions?: DockAction[];
+  /** Called when a dock item gains or loses focus or hover, so the scene can highlight the matching object. */
+  onHighlight?: (id: string | null) => void;
 }
 
 function useIsMobile(): boolean {
@@ -67,7 +73,7 @@ function useIsMobile(): boolean {
  * Scrolling the page moves the story. The HUD is plain DOM above the canvas, so it stays accessible.
  * One stage per route.
  */
-export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630', bloom }: Props) {
+export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630', bloom, actions, onHighlight }: Props) {
   const q = useQuality();
   const calm = useSettings((s) => s.calmMotion);
   const locale = useSettings((s) => s.locale);
@@ -110,7 +116,17 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
             {scene(ctx)}
             {post && <WorldEffects quality={q.quality} bloom={bloom} />}
           </SceneCanvas>
-          <div className="pointer-events-none absolute inset-0 z-10">{hud?.({ index, goTo, chapters, calm, webgl: q.webgl })}</div>
+          <div className="pointer-events-none absolute inset-0 z-10">
+            {hud?.({ index, goTo, chapters, calm, webgl: q.webgl })}
+            {actions && actions.length > 0 && (
+              <div className="absolute right-3 top-3 sm:right-5 sm:top-4">
+                <ActionDock actions={actions} onHighlight={onHighlight} />
+              </div>
+            )}
+            <div className="world-hud-bottom flex justify-center px-3">
+              <ChapterNav chapters={chapters} index={index} onGo={goTo} />
+            </div>
+          </div>
         </section>
       </div>
       {/* Where the skip link lands: the first thing after the 3D scene. */}
