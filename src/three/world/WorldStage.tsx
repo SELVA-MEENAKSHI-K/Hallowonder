@@ -4,6 +4,7 @@ import { useSettings } from '@/store/useSettings';
 import { translate } from '@/lib/i18n';
 import { ActionDock, type DockAction } from './ActionDock';
 import { ChapterNav } from './ChapterNav';
+import { PerfProbe } from './PerfProbe';
 import { ProgressSmoother } from './ProgressSmoother';
 import { WorldEffects } from './WorldEffects';
 import { useScrollDirector } from './useScrollDirector';
@@ -113,6 +114,7 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
         <section ref={stage} className="world-stage">
           <SceneCanvas className="absolute inset-0" label={label} pageScroll post={post} paused={paused} testId={testId} camera={camera} background={background} fallback={fallback}>
             <ProgressSmoother raw={progress} smooth={smooth} calm={calm} />
+            <PerfProbe />
             {scene(ctx)}
             {post && <WorldEffects quality={q.quality} bloom={bloom} />}
           </SceneCanvas>

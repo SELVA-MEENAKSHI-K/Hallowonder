@@ -757,6 +757,34 @@ await step('F-T8 calm motion keeps actors walking, but more slowly', async () =>
 });
 
 /* ============================== report ============================== */
+/* ====================== F-T9: performance probe ====================== */
+await step('F-T9 the probe reports real numbers with the debug flag, counts one whole frame, and stays still while paused', async () => {
+  const { ctx, page } = await newPage();
+  await openHarness(page, '?debug=1&cast=2');
+  const a = await page.evaluate(() => ({ ...window.__hwPerf }));
+  expect(a.calls > 5 && a.triangles > 500, `probe numbers look empty: ${JSON.stringify(a)}`);
+  expect(a.geometries > 0 && a.textures > 0, 'probe should count geometries and textures');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  // scroll the whole track out of view: drawing must stop, so the frame counter stops
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(900);
+  const f1 = await page.evaluate(() => window.__hwPerf.frames);
+  await page.waitForTimeout(800);
+  const f2 = await page.evaluate(() => window.__hwPerf.frames);
+  expect(f2 - f1 <= 2, `frames kept advancing while paused (${f1} -> ${f2})`);
+  await ctx.close();
+});
+
+await step('F-T9 without the debug flag the probe publishes nothing', async () => {
+  const { ctx, page } = await newPage();
+  await ctx.addInitScript(() => localStorage.removeItem('hw.e2e'));
+  await page.addInitScript(() => localStorage.removeItem('hw.e2e'));
+  await openHarness(page, '?cast=2');
+  const silent = await page.evaluate(() => typeof window.__hwPerf === 'undefined');
+  expect(silent, 'window.__hwPerf exists without ?debug=1');
+  await ctx.close();
+});
+
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.ok ? '' : '\n      ' + r.error}`);
