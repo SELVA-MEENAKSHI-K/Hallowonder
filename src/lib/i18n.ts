@@ -23,6 +23,7 @@ const en = {
   'mode.local': 'Local demo mode',
   'mode.cloud': 'Cloud sync on',
   'empty.title': 'Nothing here yet',
+  'world.skipScene': 'Skip the 3D scene',
 } as const;
 
 const ta: Partial<Record<keyof typeof en, string>> = {

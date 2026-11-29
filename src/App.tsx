@@ -22,6 +22,12 @@ const WonderFest = lazy(() => import('@/modules/wonderfest/WonderFest'));
 const Grownups = lazy(() => import('@/modules/wonderworld/Grownups'));
 const NotFound = lazy(() => import('@/modules/wonderworld/NotFound'));
 
+/**
+ * The development harness for the world kit. It exists on the dev server and in a separate harness build
+ * (VITE_HARNESS=1), and is removed from the production build because this condition is false there.
+ */
+const WorldKitHarness = import.meta.env.DEV || import.meta.env.VITE_HARNESS === '1' ? lazy(() => import('@/modules/dev/WorldKitHarness')) : null;
+
 function RequireProfile() {
   const ready = useApp((s) => s.ready);
   const profile = useApp((s) => s.profile);
@@ -77,6 +83,7 @@ export default function App() {
           <Route path="/memory" element={<MemoryGarden />} />
           <Route path="/wonderfest" element={<WonderFest />} />
           <Route path="/grownups" element={<Grownups />} />
+          {WorldKitHarness && <Route path="/dev/world-kit" element={<WorldKitHarness />} />}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

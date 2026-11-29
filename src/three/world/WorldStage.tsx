@@ -1,19 +1,21 @@
-import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { SceneCanvas, useQuality, type CamConfig } from '../SceneCanvas';
 import { useSettings } from '@/store/useSettings';
-import { ChapterNav } from './ChapterNav';
-import { PerfProbe } from './PerfProbe';
+import { translate } from '@/lib/i18n';
 import { ProgressSmoother } from './ProgressSmoother';
-import { WorldEffects } from './WorldEffects';
 import { useScrollDirector } from './useScrollDirector';
 import type { Chapter } from './chapters';
 
 /** What scene code receives. Pass it down as props: React context does not cross the R3F canvas boundary. */
 export interface SceneCtx {
-  /** Raw scroll progress 0..1 (ref: read it in useFrame). */
+  /** Raw scroll progress 0..1 (a ref: read it inside the render loop). */
   progress: MutableRefObject<number>;
   /** Damped progress. The camera and the atmosphere use this one. */
   smooth: MutableRefObject<number>;
+  /** The nearest chapter. Changes only when the scroll crosses a midpoint between two chapters. */
+  index: number;
+  /** Scroll to a chapter. The same call the chapter controls make. */
+  goTo: (i: number) => void;
   calm: boolean;
   quality: ReturnType<typeof useQuality>;
   chapters: Chapter[];
@@ -29,35 +31,53 @@ export interface HudCtx {
 
 interface Props {
   testId: string;
+  /** Describes the 3D scene for screen readers (the canvas is an image with this label). */
   label: string;
   chapters: Chapter[];
-  /** Height of the scroll track in screen heights (desktop, mobile). */
+  /** Height of the scroll track in screen heights: desktop, mobile (below 768 px). */
   trackSvh: [number, number];
+  /** Rendered inside the canvas. */
   scene: (ctx: SceneCtx) => ReactNode;
+  /** Plain DOM drawn over the canvas. Give interactive elements `pointer-events-auto`. */
   hud?: (ctx: HudCtx) => ReactNode;
+  /** The 2D alternative shown when WebGL is missing or fails. */
   fallback: ReactNode;
   camera?: CamConfig;
   background?: string;
-  bloom?: number;
+}
+
+function useIsMobile(): boolean {
+  const query = '(max-width: 767px)';
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setMobile(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return mobile;
 }
 
 /**
- * The frame for an immersive route: a tall scroll track holding a sticky full-height canvas.
- * Scrolling the page moves the story. The HUD sits on top and is plain DOM, so it is accessible.
+ * The frame for an immersive route: a tall scroll track that holds a sticky, full-height canvas.
+ * Scrolling the page moves the story. The HUD is plain DOM above the canvas, so it stays accessible.
+ * One stage per route.
  */
-export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630', bloom }: Props) {
+export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630' }: Props) {
   const q = useQuality();
   const calm = useSettings((s) => s.calmMotion);
+  const locale = useSettings((s) => s.locale);
+  const mobile = useIsMobile();
+  const afterId = useId();
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
   const ats = useMemo(() => chapters.map((c) => c.at), [chapters]);
   const { progress, index, goTo } = useScrollDirector({ track, stage, ats, enabled: q.webgl, calm });
   const smooth = useRef(0);
   const [paused, setPaused] = useState(false);
-  const post = q.quality !== 'low';
-  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 
-  // stop drawing when the whole stage is scrolled out of view (saves battery and GPU)
+  // Stop drawing while the whole track is scrolled out of view, so a stage nobody can see costs no battery or GPU.
   useEffect(() => {
     const el = track.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -66,25 +86,30 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
     return () => io.disconnect();
   }, []);
 
-  const ctx: SceneCtx = { progress, smooth, calm, quality: q, chapters };
+  const ctx: SceneCtx = { progress, smooth, index, goTo, calm, quality: q, chapters };
   const svh = mobile ? trackSvh[1] : trackSvh[0];
 
+  const skip = (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.getElementById(afterId)?.focus();
+  };
+
   return (
-    <div ref={track} className="relative" style={{ height: q.webgl ? `${svh}svh` : undefined }} data-chapter={index}>
-      <section ref={stage} className="world-stage" aria-label={label}>
-        <SceneCanvas className="absolute inset-0" label={label} pageScroll post={post} paused={paused} testId={testId} camera={camera} background={background} fallback={fallback}>
-          <ProgressSmoother raw={progress} smooth={smooth} calm={calm} />
-          {scene(ctx)}
-          <PerfProbe />
-          {post && <WorldEffects quality={q.quality} bloom={bloom} />}
-        </SceneCanvas>
-        <div className="pointer-events-none absolute inset-0 z-10">
-          {hud?.({ index, goTo, chapters, calm, webgl: q.webgl })}
-          <div className="world-hud-bottom flex justify-center px-3">
-            <ChapterNav chapters={chapters} index={index} onGo={goTo} />
-          </div>
-        </div>
-      </section>
-    </div>
+    <>
+      <div ref={track} className="relative" style={{ height: q.webgl ? `${svh}svh` : undefined }} data-chapter={index}>
+        <a className="world-skip" href={`#${afterId}`} onClick={skip}>
+          {translate('world.skipScene', locale)}
+        </a>
+        <section ref={stage} className="world-stage">
+          <SceneCanvas className="absolute inset-0" label={label} pageScroll paused={paused} testId={testId} camera={camera} background={background} fallback={fallback}>
+            <ProgressSmoother raw={progress} smooth={smooth} calm={calm} />
+            {scene(ctx)}
+          </SceneCanvas>
+          <div className="pointer-events-none absolute inset-0 z-10">{hud?.({ index, goTo, chapters, calm, webgl: q.webgl })}</div>
+        </section>
+      </div>
+      {/* Where the skip link lands: the first thing after the 3D scene. */}
+      <div id={afterId} tabIndex={-1} className="outline-none" />
+    </>
   );
 }
