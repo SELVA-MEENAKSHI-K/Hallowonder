@@ -8,6 +8,7 @@ import { PerfProbe } from './PerfProbe';
 import { ProgressSmoother } from './ProgressSmoother';
 import { WorldEffects } from './WorldEffects';
 import { useScrollDirector } from './useScrollDirector';
+import { useStepDirector } from './useStepDirector';
 import type { Chapter } from './chapters';
 
 /** What scene code receives. Pass it down as props: React context does not cross the R3F canvas boundary. */
@@ -38,8 +39,15 @@ interface Props {
   /** Describes the 3D scene for screen readers (the canvas is an image with this label). */
   label: string;
   chapters: Chapter[];
-  /** Height of the scroll track in screen heights: desktop, mobile (below 768 px). */
-  trackSvh: [number, number];
+  /** Height of the scroll track in screen heights: desktop, mobile (below 768 px). Not used with `driver="steps"`. */
+  trackSvh?: [number, number];
+  /**
+   * What moves the camera. `scroll` (default): the page scroll, as in WonderWorld. `steps`: no scroll track, the chapter controls
+   * (and `goTo`) move between stations, for modules that are a set of places. The camera, the atmosphere and the controls are the same.
+   */
+  driver?: 'scroll' | 'steps';
+  /** Station to start at with `driver="steps"`. */
+  initialIndex?: number;
   /** Rendered inside the canvas. */
   scene: (ctx: SceneCtx) => ReactNode;
   /** Plain DOM drawn over the canvas. Give interactive elements `pointer-events-auto`. */
@@ -76,7 +84,7 @@ function useIsMobile(): boolean {
  * Scrolling the page moves the story. The HUD is plain DOM above the canvas, so it stays accessible.
  * One stage per route.
  */
-export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fallback, camera, background = '#0a0630', bloom, actions, onHighlight, shadows = false }: Props) {
+export function WorldStage({ testId, label, chapters, trackSvh = [100, 100], driver = 'scroll', initialIndex = 0, scene, hud, fallback, camera, background = '#0a0630', bloom, actions, onHighlight, shadows = false }: Props) {
   const q = useQuality();
   const calm = useSettings((s) => s.calmMotion);
   const locale = useSettings((s) => s.locale);
@@ -85,7 +93,11 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
   const ats = useMemo(() => chapters.map((c) => c.at), [chapters]);
-  const { progress, index, goTo } = useScrollDirector({ track, stage, ats, enabled: q.webgl, calm });
+  const steps = driver === 'steps';
+  // Both directors are always called (hooks cannot be conditional); the one that is not in charge is switched off.
+  const scrolled = useScrollDirector({ track, stage, ats, enabled: q.webgl && !steps, calm });
+  const stepped = useStepDirector({ ats, initial: initialIndex });
+  const { progress, index, goTo } = steps ? stepped : scrolled;
   const smooth = useRef(0);
   const [paused, setPaused] = useState(false);
   const post = q.quality !== 'low'; // the low tier skips the effects composer entirely
@@ -109,7 +121,7 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
 
   return (
     <>
-      <div ref={track} className="relative" style={{ height: q.webgl ? `${svh}svh` : undefined }} data-chapter={index} data-post={post && q.webgl ? 'true' : 'false'}>
+      <div ref={track} className="relative" style={{ height: q.webgl && !steps ? `${svh}svh` : undefined }} data-chapter={index} data-post={post && q.webgl ? 'true' : 'false'}>
         <a className="world-skip" href={`#${afterId}`} onClick={skip}>
           {translate('world.skipScene', locale)}
         </a>

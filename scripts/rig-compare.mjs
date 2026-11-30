@@ -38,7 +38,9 @@ if (MODE === 'before' || MODE === 'after') {
 } else if (MODE === 'shaped') {
   // not a comparison: pictures of the HappyHaunts moulding options on every species, to look at
   for (const sp of SPECIES) await shoot(`.logs/rig/shaped-${sp}.png`, sp, '&mode=shaped');
-  lines.push(`saved ${SPECIES.length} shaped pictures`);
+  // the same options on pale bodies (cream, white, mint), to check that paint stays readable
+  for (const [name, hex] of [['cream', 'fff2c0'], ['white', 'f4f0ff'], ['mint', 'c8f2e0']]) await shoot(`.logs/rig/shaped-pale-${name}.png`, 'ghost', `&mode=shaped&color=${hex}`);
+  lines.push(`saved ${SPECIES.length} shaped pictures and 3 pale-colour pictures`);
 } else if (MODE === 'compare') {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();

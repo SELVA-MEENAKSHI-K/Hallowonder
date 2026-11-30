@@ -79,6 +79,8 @@ export default function RigLab() {
   const params = new URLSearchParams(window.location.search);
   const sp = (SPECIES.some((s) => s.id === params.get('species')) ? params.get('species') : 'ghost') as Species;
   const shaped = params.get('mode') === 'shaped';
+  const colorParam = params.get('color') ?? '';
+  const bodyColor = /^[0-9a-fA-F]{6}$/.test(colorParam) ? `#${colorParam}` : '#ffb3d1';
   const list = useMemo(() => (shaped ? shapedVariants() : variants()), [shaped]);
   const cols = 7;
   return (
@@ -92,7 +94,7 @@ export default function RigLab() {
           <CharacterModel
             key={v.key}
             species={sp}
-            color="#ffb3d1"
+            color={bodyColor}
             accent="#7c4dff"
             expression={v.expression}
             animation={v.animation}

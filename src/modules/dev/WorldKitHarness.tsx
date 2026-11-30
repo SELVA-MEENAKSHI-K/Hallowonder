@@ -189,6 +189,8 @@ export default function WorldKitHarness() {
     () => evenChapters([{ id: 'first', label: 'First stop' }, { id: 'second', label: 'Second stop' }, { id: 'third', label: 'Third stop' }, { id: 'fourth', label: 'Fourth stop' }]),
     [],
   );
+  // ?driver=steps shows the same scene driven by the chapter controls instead of the scroll (the station-based stage used by HappyHaunts).
+  const driver = new URLSearchParams(window.location.search).get('driver') === 'steps' ? 'steps' : 'scroll';
   const [fly, setFly] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -200,6 +202,7 @@ export default function WorldKitHarness() {
         label="Development reference scene for the world kit: a moonlit hollow with a glowing pumpkin lantern on a stone pedestal, a wishing star, a paper lantern and a jar of fireflies, among hills, a crooked house and a friendly forest, seen from four stops as you scroll."
         chapters={chapters}
         trackSvh={[300, 240]}
+        driver={driver}
         actions={actions}
         onHighlight={setHighlight}
         shadows
