@@ -28,8 +28,39 @@ export interface HauntCharacter {
   expression: Expression;
   animation: AnimationKind;
   inspiredBy?: string;
+  /** How the friend was moulded at the Moonclay Pond. Optional: older friends do not have it and look as they always did. */
+  shape?: CharacterShape;
+  /** The dance routine the friend was taught. Optional, like `shape`. */
+  dance?: CharacterDance;
   createdAt: number;
   updatedAt: number;
+}
+
+/** Paint choices for the Moonclay Pond. */
+export type PatternId = 'none' | 'spots' | 'stripes' | 'stars';
+
+/** Proportions of a friend, each one clamped to a friendly range (see `sculpt/shape.ts`). 1 is the default size. */
+export interface CharacterShape {
+  height: number;
+  width: number;
+  head: number;
+  ears: number;
+  tail: number;
+  eyes: number;
+  /** 0 to 1. */
+  cheeks: number;
+  pattern: PatternId;
+  patternColor: string;
+}
+
+/** The eight dance moves a friend can be taught. */
+export type MoveId = 'hop' | 'sway' | 'spin' | 'wave' | 'clap' | 'wiggle' | 'bow' | 'jazz';
+export type Tempo = 'slow' | 'medium' | 'fast';
+
+export interface CharacterDance {
+  /** Up to 8 moves, one per beat. */
+  moves: MoveId[];
+  tempo: Tempo;
 }
 
 /* ---------- Module 03: PumpkinFamilies ---------- */
