@@ -35,6 +35,10 @@ async function shoot(name, species, extra = '') {
 if (MODE === 'before' || MODE === 'after') {
   for (const sp of SPECIES) await shoot(`.logs/rig/${MODE}-${sp}.png`, sp);
   lines.push(`saved ${SPECIES.length} ${MODE} pictures`);
+} else if (MODE === 'shaped') {
+  // not a comparison: pictures of the HappyHaunts moulding options on every species, to look at
+  for (const sp of SPECIES) await shoot(`.logs/rig/shaped-${sp}.png`, sp, '&mode=shaped');
+  lines.push(`saved ${SPECIES.length} shaped pictures`);
 } else if (MODE === 'compare') {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();

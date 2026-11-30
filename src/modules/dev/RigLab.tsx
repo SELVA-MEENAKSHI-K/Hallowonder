@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ACCESSORIES, ANIMATIONS, COSTUMES, EXPRESSIONS, SPECIES } from '@/content/characters';
 import { CharacterModel } from '@/three/CharacterModel';
-import type { AnimationKind, Expression, Species } from '@/types';
+import type { AnimationKind, CharacterShape, Expression, Species } from '@/types';
 
 /**
  * DEVELOPMENT ONLY. A rig lab: every costume, accessory, expression and idle move of one species on one screen, with the clock frozen
@@ -21,6 +21,7 @@ interface Variant {
   accessory: string;
   expression: Expression;
   animation: AnimationKind;
+  shape?: CharacterShape;
 }
 
 function variants(): Variant[] {
@@ -46,10 +47,39 @@ function FrozenClock() {
   return null;
 }
 
+/** The HappyHaunts moulding options, one per tile, so they can be looked at on every species. */
+function shapedVariants(): Variant[] {
+  const base = { costume: 'none', accessory: 'none', expression: 'happy' as Expression, animation: 'float' as AnimationKind };
+  const plain: CharacterShape = { height: 1, width: 1, head: 1, ears: 1, tail: 1, eyes: 1, cheeks: 0.4, pattern: 'none', patternColor: '#ff8a1f' };
+  const mk = (key: string, patch: Partial<CharacterShape>, extra: Partial<Variant> = {}): Variant => ({ key, ...base, ...extra, shape: { ...plain, ...patch } });
+  return [
+    mk('default', {}),
+    mk('tall', { height: 1.2 }),
+    mk('short', { height: 0.85 }),
+    mk('wide', { width: 1.25 }),
+    mk('thin', { width: 0.85 }),
+    mk('big-head', { head: 1.25 }),
+    mk('small-head', { head: 0.85 }),
+    mk('big-ears', { ears: 1.5 }),
+    mk('small-ears', { ears: 0.6 }),
+    mk('big-tail', { tail: 1.5 }),
+    mk('small-tail', { tail: 0.6 }),
+    mk('big-eyes', { eyes: 1.25 }),
+    mk('no-cheeks', { cheeks: 0 }),
+    mk('full-cheeks', { cheeks: 1 }),
+    mk('spots', { pattern: 'spots' }),
+    mk('stripes', { pattern: 'stripes', patternColor: '#7c4dff' }),
+    mk('stars', { pattern: 'stars', patternColor: '#ffd24a' }),
+    mk('tall-hat', { height: 1.2, head: 1.15 }, { accessory: 'wizard-hat' }),
+    mk('wide-cape', { width: 1.25 }, { costume: 'cape' }),
+  ];
+}
+
 export default function RigLab() {
   const params = new URLSearchParams(window.location.search);
   const sp = (SPECIES.some((s) => s.id === params.get('species')) ? params.get('species') : 'ghost') as Species;
-  const list = useMemo(variants, []);
+  const shaped = params.get('mode') === 'shaped';
+  const list = useMemo(() => (shaped ? shapedVariants() : variants()), [shaped]);
   const cols = 7;
   return (
     <div style={{ background: '#4c2fa8', width: 1600, height: 760 }} data-testid="rig-lab" data-species={sp}>
@@ -68,6 +98,7 @@ export default function RigLab() {
             animation={v.animation}
             costume={v.costume}
             accessory={v.accessory}
+            shape={v.shape}
             position={[((i % cols) - (cols - 1) / 2) * 2.3, (1 - Math.floor(i / cols)) * 2.2, 0]}
           />
         ))}
