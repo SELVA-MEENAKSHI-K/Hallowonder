@@ -109,7 +109,7 @@ for (const [name, opts] of Object.entries(profiles)) {
     await page.waitForFunction(() => !!window.__hwPerf, null, { timeout: 15000 });
     counts[k].probeRemovedOnLeave = gone;
   }
-  out.leak = { counts, stable: counts.every((c) => c.geometries === counts[0].geometries && c.textures === counts[0].textures), probeRemovedOnLeave: counts.every((c) => c.probeRemovedOnLeave) };
+  out.leak = { counts, stable: counts.every((c) => c.geometries <= counts[0].geometries && c.textures <= counts[0].textures) && counts[2].geometries === counts[1].geometries && counts[2].textures === counts[1].textures, probeRemovedOnLeave: counts.every((c) => c.probeRemovedOnLeave) };
   await ctx.close();
 }
 

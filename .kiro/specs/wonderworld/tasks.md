@@ -112,3 +112,14 @@ If the cut-off is Tuesday morning, Dreamland is out and the remaining time goes 
 |---|---|---|
 | **G1** | Create `feature/wonderworld` from the current head (the foundation branch is not merged) and make local WIP commits only, including committing the three spec files first? Never push or merge. | Yes |
 | **G2** | The audio service has no one-shot sound, so by D5 there is no chime. May I add a small public `ambient.chime()` method (about 12 lines) that plays one soft note only while ambient sound is already on, so it respects the mute setting? | Yes, small and safe. Without it, WonderWorld is silent on wake. |
+
+
+## 11. Results (written at the end of the build stage)
+
+All of T0 to T11 are built. Deviations from this plan, each reported in the gate report:
+- The old `scenes/village` drafts were not repaired. `VillageScene` was rewritten, and only the placement idea was reused, in `villageLayout.ts`. The drafts stay excluded from the typecheck, unused.
+- The enter flight navigates from one 1.1 s timer (not a 1.1 s flight plus a separate 1.6 s fallback), which is stronger: dropped frames cannot delay it.
+- Real shadow maps are not used in the village (the foundation key light aims at the world origin, which suits a small clearing, not a 90-unit road). Soft contact shadows are used instead.
+- Cast limits: high 4, medium 1 (not 2, which measured 92 draw calls on a phone against a budget of 90), low 1.
+- `ChapterNav` shows the chapter name instead of dots below 768 px when a stage has more than 5 chapters, and `WorldStage` hides the chapter controls and dock when WebGL is missing. Both changes are additive.
+- G2: no chime, as decided. Wake is silent.
