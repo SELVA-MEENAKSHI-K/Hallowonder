@@ -5,8 +5,8 @@ import { useCast } from '@/three/cast/useCast';
 import type { WalkPlan } from '@/three/cast/walker';
 import { SQUARE, villageGround } from './villageLayout';
 
-/** How many of the explorer's friends stroll the square, by device tier (each costs about 20 draw calls). */
-export const CAST_LIMIT: Record<Quality, number> = { high: 4, medium: 2, low: 1 };
+/** How many of the explorer's friends stroll the square, by device tier (each costs about 20 draw calls). Medium is 1, not the 2 first proposed, because 2 measured 92 calls on a phone against a budget of 90. */
+export const CAST_LIMIT: Record<Quality, number> = { high: 4, medium: 1, low: 1 };
 
 /**
  * The explorer's own friends and family members (or the starter friends, if none are saved yet) strolling around the arrival square,

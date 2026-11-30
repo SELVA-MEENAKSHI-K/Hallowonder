@@ -88,7 +88,8 @@ export function VillageScene({ ctx, override, hoverId = null, onPick = NOOP, onH
       <Landmarks set={landmarks} awakeId={awakeId} calm={ctx.calm} onPick={onPick} onHover={onHover} disabled={entering} plaques={plaques} />
       {awakeItem && <Resident id={awakeItem.id} door={awakeItem.door} />}
       <Fireflies count={Math.max(30, Math.round(160 * ctx.quality.particles))} calm={ctx.calm} glow={glow} spawn={spawn} seed={4242} />
-      <SkyProps calm={ctx.calm} />`n      <SquareCast limit={CAST_LIMIT[quality]} />
+      <SkyProps calm={ctx.calm} />
+      <SquareCast limit={CAST_LIMIT[quality]} />
       <SignText position={signAt} rotation={[0, SIGNPOST.yaw, 0]} fontSize={0.27} maxWidth={3.5} color="#fff7e0" outlineColor="#5a2e12">
         {translate('ww.sign', locale)}
       </SignText>

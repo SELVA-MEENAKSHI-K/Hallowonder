@@ -113,7 +113,7 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
         <a className="world-skip" href={`#${afterId}`} onClick={skip}>
           {translate('world.skipScene', locale)}
         </a>
-        <section ref={stage} className="world-stage">
+        <section ref={stage} className="world-stage" style={q.webgl ? undefined : { height: 'min(62svh, 30rem)' }}>
           <SceneCanvas className="absolute inset-0" label={label} pageScroll post={post} paused={paused} shadows={shadows && q.quality === 'high'} testId={testId} camera={camera} background={background} fallback={fallback}>
             <ProgressSmoother raw={progress} smooth={smooth} calm={calm} />
             <PerfProbe />
@@ -122,14 +122,17 @@ export function WorldStage({ testId, label, chapters, trackSvh, scene, hud, fall
           </SceneCanvas>
           <div className="pointer-events-none absolute inset-0 z-10">
             {hud?.({ index, goTo, chapters, calm, webgl: q.webgl })}
-            {actions && actions.length > 0 && (
+            {q.webgl && actions && actions.length > 0 && (
               <div className="absolute right-3 top-3 sm:right-5 sm:top-4">
                 <ActionDock actions={actions} onHighlight={onHighlight} />
               </div>
             )}
-            <div className="world-hud-bottom flex justify-center px-3">
-              <ChapterNav chapters={chapters} index={index} onGo={goTo} />
-            </div>
+            {/* without WebGL there is nothing to scroll through, so the chapter controls would do nothing: leave them out */}
+            {q.webgl && (
+              <div className="world-hud-bottom flex justify-center px-3">
+                <ChapterNav chapters={chapters} index={index} onGo={goTo} />
+              </div>
+            )}
           </div>
         </section>
       </div>

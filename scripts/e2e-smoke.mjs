@@ -116,6 +116,9 @@ for (const [path, name] of modules) {
 }
 await step('3D hub portal label buttons navigate', async () => {
   await page.goto(BASE + '/world');
+  // The landmarks are along a scroll-driven road now (spec D1): go to the Memory Garden stop first, then use its button.
+  await page.getByTestId('chapter-dot-memory').click();
+  await page.getByRole('button', { name: 'Open Memory Garden' }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Open Memory Garden' }).click();
   await page.waitForURL(/\/memory/);
 });
