@@ -15,6 +15,7 @@ import { makeGlow } from '@/three/kit/glowTexture';
 import type { V3 } from '@/three/kit/builders';
 import { buildVillage } from './dressing';
 import { SkyProps } from './SkyProps';
+import { useWorldTestHook } from './useWorldTestHook';
 import { CAST_LIMIT, SquareCast } from './SquareCast';
 import { Landmarks } from './Landmarks';
 import { Resident } from './Resident';
@@ -62,6 +63,7 @@ export function VillageScene({ ctx, override, hoverId = null, onPick = NOOP, onH
   // one landmark is awake at a time: the one touched or focused, otherwise the one the camera is at
   const awakeId = hoverId ?? (ctx.index >= 1 ? GATEWAYS[ctx.index - 1]?.id ?? null : null);
   const awakeItem = landmarks.items.find((i) => i.id === awakeId) ?? null;
+  useWorldTestHook(landmarks, ctx.index, awakeId);
   const glow = useMemo(() => makeGlow(), []);
   useEffect(() => () => glow.dispose(), [glow]);
   const size = useThree((s) => s.size);

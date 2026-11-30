@@ -27,7 +27,6 @@ const NotFound = lazy(() => import('@/modules/wonderworld/NotFound'));
  * (VITE_HARNESS=1), and is removed from the production build because this condition is false there.
  */
 const WorldKitHarness = import.meta.env.DEV || import.meta.env.VITE_HARNESS === '1' ? lazy(() => import('@/modules/dev/WorldKitHarness')) : null;
-const VillageDevPage = import.meta.env.DEV || import.meta.env.VITE_HARNESS === '1' ? lazy(() => import('@/modules/dev/VillageDevPage')) : null;
 
 function RequireProfile() {
   const ready = useApp((s) => s.ready);
@@ -85,7 +84,6 @@ export default function App() {
           <Route path="/wonderfest" element={<WonderFest />} />
           <Route path="/grownups" element={<Grownups />} />
           {WorldKitHarness && <Route path="/dev/world-kit" element={<WorldKitHarness />} />}
-          {VillageDevPage && <Route path="/dev/village" element={<VillageDevPage />} />}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>
