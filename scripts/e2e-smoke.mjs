@@ -123,27 +123,43 @@ await step('3D hub portal label buttons navigate', async () => {
   await page.waitForURL(/\/memory/);
 });
 
-/* ---------- HappyHaunts ---------- */
-await step('HappyHaunts: empty state → create validation → save → persist → edit → copy → delete', async () => {
+/* ---------- HappyHaunts (rewritten for the Hatching Hollow glade; same assertions and test ids as before, D1) ---------- */
+await step('HappyHaunts: empty state → hatch → name validation → save → persist → edit → copy → delete', async () => {
   await page.goto(BASE + '/happyhaunts');
   await page.getByTestId('empty-state').waitFor();
   await page.getByTestId('new-character').click();
-  await page.getByTestId('character-stage').waitFor();
+  await page.getByTestId('glade-stage').waitFor();
+  await page.getByTestId('dock-toggle').click();
+  await page.getByTestId('dock-egg-pumpkin').click();
+  for (let i = 0; i < 7; i++) {
+    await page.getByTestId('dock-warm-egg').click();
+    await page.waitForTimeout(100);
+  }
+  await page.waitForTimeout(900);
+  await page.getByTestId('dock-toggle').click();
+  await page.getByTestId('station-tree').click();
+  await page.waitForTimeout(1000);
+  await page.getByTestId('dock-toggle').click();
+  await page.getByTestId('dock-accessory-wizard-hat').click();
+  await page.getByTestId('dock-expression-excited').click();
+  await page.getByTestId('dock-toggle').click();
+  await page.getByTestId('station-meadow').click();
+  await page.waitForTimeout(800);
   await page.getByTestId('save-character').click();
   await visible(page, 'Please give your friend a name');
   await page.getByLabel('Name', { exact: true }).fill('call 555 123 4567');
   await page.getByTestId('save-character').click();
   await visible(page, 'web links, emails or phone numbers');
   await page.getByLabel('Name', { exact: true }).fill('Sir Glowbert');
-  await page.getByRole('radio', { name: /Pumpkin Pal/ }).click();
-  await page.getByRole('radio', { name: /Wizard hat/ }).click();
-  await page.getByRole('radio', { name: /Excited/ }).click();
   await shot(page, '03-character-editor');
   await page.getByTestId('save-character').click();
   await page.getByTestId('character-list').waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Sir Glowbert' }).first().waitFor();
   await page.getByRole('button', { name: /Edit/ }).first().click();
+  await page.getByTestId('glade-stage').waitFor();
+  await page.getByTestId('station-meadow').click();
+  await page.waitForTimeout(800);
   await page.getByLabel('Name', { exact: true }).fill('Sir Glowbert II');
   await page.getByTestId('save-character').click();
   await page.getByRole('heading', { name: 'Sir Glowbert II' }).first().waitFor();
@@ -154,8 +170,20 @@ await step('HappyHaunts: empty state → create validation → save → persist 
   await page.waitForFunction(() => document.querySelectorAll('[data-testid=character-list] > li').length === 1);
 });
 await step('HappyHaunts: starter friend adopt', async () => {
-  await page.getByTestId('meet-starters').click();
+  await page.goto(BASE + '/happyhaunts'); // fresh load, so no leftover toast can overlap the faraway-eggs section
+  await page.waitForTimeout(600);
+  await page.getByTestId('adopt-cempa').scrollIntoViewIfNeeded();
   await page.getByTestId('adopt-cempa').click();
+  await page.getByTestId('glade-stage').waitFor();
+  await page.getByTestId('dock-toggle').click();
+  for (let i = 0; i < 7; i++) {
+    await page.getByTestId('dock-warm-egg').click();
+    await page.waitForTimeout(100);
+  }
+  await page.waitForTimeout(900);
+  await page.getByTestId('dock-toggle').click();
+  await page.getByTestId('station-meadow').click();
+  await page.waitForTimeout(800);
   await page.getByTestId('save-character').click();
   await page.waitForFunction(() => document.querySelectorAll('[data-testid=character-list] > li').length === 2);
   await shot(page, '04-happyhaunts');
