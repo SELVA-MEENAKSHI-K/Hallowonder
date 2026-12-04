@@ -11,6 +11,8 @@ import { ArrivalPlaza } from '@/modules/happyhaunts/festival/areas/ArrivalPlaza'
 import { GrandFinale } from '@/modules/happyhaunts/festival/areas/GrandFinale';
 import { LyricsPanel } from '@/modules/happyhaunts/festival/HUD/LyricsPanel';
 import { Fireworks, Notes } from '@/modules/happyhaunts/festival/world/Effects';
+import { FestivalWorld } from '@/modules/happyhaunts/festival/world/World';
+import { PerfProbe } from '@/three/world/PerfProbe';
 
 /**
  * DEVELOPMENT ONLY. A harness for looking at each festival area in isolation while it's being built,
@@ -50,7 +52,9 @@ export default function FestivalHarness() {
           <fog attach="fog" args={['#1f0f47', 55, 175]} />
           <hemisphereLight args={['#a6a0ff', '#3a1650', 1.15]} />
           <directionalLight position={[16, 30, 18]} intensity={1.4} />
+          <PerfProbe />
           <FestivalCameraDirector reduced={false} paused={false} />
+          <FestivalWorld low={false} />
           <MusicGarden active={area === 'garden'} />
           <DanceParty active={area === 'dance'} low={false} />
           <SingingShow active={area === 'singing'} />
