@@ -44,3 +44,45 @@ Pictures: `node scripts/rig-compare.mjs shaped` writes `.logs/rig/shaped-<specie
 | **What this means for T12 (the real swap)** | The real `/happyhaunts` route must mount only the active area's heavy content (not keep all five areas' creature trees alive with `visible=false`, unlike the dev harness and unlike the source's own simultaneous-mount pattern), to avoid the same `useFrame`-on-hidden-content cost the harness exhibited. This is an **additive structural decision for T12**, beyond what the design doc originally specified. | To be implemented at T12 and re-measured before the gate. |
 | **What this means for the draw-call budget itself** | Even with only the active area mounted, draw calls will still exceed PF1's 150/300k numbers, because the cost is dominated by creature mesh count, not by how many areas are mounted. Closing this gap fully would require either (a) instancing/merging `FestivalCreature`'s per-performer meshes (a non-trivial rig rework, risking the "preserve the original creative identity" instruction and D1's "keep it a faithful separate port" intent), or (b) reducing on-screen performer counts per area (crowd size, ring size) below what the source authored. Neither was pre-approved. | **Flagging now, before the gate, for your decision rather than silently claiming PF1 compliance or silently cutting crowd sizes.** Recommend treating PF1's specific numbers (150 calls / 300k triangles) as the Hatching Hollow-era budget they were originally calibrated for, and setting a festival-specific, still-honest performance bar instead — e.g., "60fps at the measured real draw-call/triangle counts above, tiered down on `low` quality" — rather than retrofitting the content to hit numbers that were never validated against this concept's actual geometry. This will be presented explicitly at the T14 gate for your decision; it is not being decided unilaterally here. |
 | Mobile/`low`-tier numbers | Not yet measured (T10 only measured desktop/`low=false`). Mobile and `low=true` measurement is still pending and will be captured at T13/T14 alongside the rest of the performance table. | Pending, tracked for T13/T14. |
+
+### Optimization pass (Option C, your explicit instruction): results
+
+Implemented: merged every species' static, never-independently-animated sub-meshes (body decorations, both eyes, both cheeks, the open-mouth's two parts, each arm's capsule+hand, and the singer's microphone) into one vertex-coloured `BufferGeometry` per group, via `THREE.BufferGeometryUtils.mergeGeometries` with baked per-part vertex colours. Genuinely independently-animated parts — torso (squash), head (tilt), each arm's rotation, each foot's bounce, eyes' blink scale, mouth open/shut swap, bat wings' flap — were left exactly as separate, individually-transformed nodes; nothing about how a creature moves changed. No crowd size, ring size, or choreography was touched (requirement 1 and 5). No species geometry, colour, or proportion changed (requirement 2) — verified by side-by-side screenshots before and after, in all five areas, matching exactly.
+
+**Before → after, desktop, `quality=high` (the default tier), one area active at a time:**
+
+| Area | Draw calls before | Draw calls after | Reduction | Triangles before | Triangles after |
+|---|---|---|---|---|---|
+| Festival (Arrival Plaza) | 640 | 345 | −46% | 706,706 | 706,706 |
+| Dance Party | 1,024 | 537 | −48% | 1,213,091–1,214,671 | 1,213,123 |
+| Singing Show | 632 | 338 | −47% | 639,534 | 639,534 |
+| Music Garden | 378 | 287 | −24% | 446,972–452,840 | 453,400 |
+| Grand Finale | 920 | 421 | −54% | 848,186 | 848,186 |
+
+Triangle counts are essentially unchanged, as expected — merging reduces draw-call count, not vertex count; that would need geometry simplification (decimation), which was not attempted, since it risks visibly changing species silhouettes (against requirement 2) for a problem (PF1's triangle ceiling) that fps data shows is not actually causing a frame-rate issue on this hardware.
+
+**Desktop, `quality=low` tier** (reflector off, lantern/sparkle instance counts halved, per the existing device-tiering already built in T10):
+
+| Area | Draw calls | Triangles | fps |
+|---|---|---|---|
+| Festival | 345 | 681,506 | 60.2 |
+| Dance Party | 271 | 588,468 | 60.0 |
+| Singing Show | 338 | 614,334 | 62.7 |
+| Music Garden | 287 | 428,200 | 59.9 |
+| Grand Finale | 421 | 822,986 | 60.2 |
+
+**390×844 mobile viewport, `quality=low` tier** (same GPU — a real mobile device was not available; this measures layout/viewport-driven behaviour, not a weaker GPU):
+
+| Area | Draw calls | Triangles | fps |
+|---|---|---|---|
+| Festival | 344 | 681,504 | 59.9 |
+| Dance Party | 209 | 521,624 | 60.1 |
+| Singing Show | 327 | 614,276 | 60.1 |
+| Music Garden | 400 | 479,570 | 60.2 |
+| Grand Finale | 420 | 822,984 | 59.3 |
+
+**fps stayed at 58.0–62.7 across every single measurement, every area, every tier.** The earlier 49.8fps reading (reported to you before this optimization pass) was traced to a harness-only artifact — all four non-finale areas being mounted simultaneously with `visible=false`, whose `useFrame` hooks still execute every frame even while hidden from the renderer — not a draw-call or GPU cost; this is fixed by how the real T12 swap will mount areas (only the active area's heavy content mounted) and is unrelated to the geometry-merge work.
+
+**Regression confirmed clean after the optimization:** `tsc --noEmit` (0 errors), `vitest run` (190/190), `validate-content` (OK), Foundation suite (31/31), WonderWorld suite (18/18), a live interaction check (tap/click and mute toggle both still function, 0 page errors), and `CharacterModel.tsx` confirmed byte-identical to the `feature/happyhaunts` baseline via `git diff` (zero lines changed) — D1's separation guarantee holds throughout.
+
+**Can PF1 (≤150 calls, ≤300k triangles) be met without damaging the experience? No, not with this architecture.** Draw calls are down 24–54% and fps is excellent everywhere, but every area still exceeds 150 calls (271–537 remain) and every area still exceeds 300k triangles (428k–1.21M). The remaining draw-call cost is dominated by: (a) the shared world dressing (sky, ground, castle, flora, lanterns — a fairly fixed cost per area, not reducible without simplifying the world itself), and (b) each creature's genuinely-animated parts (arms, feet, eyes, mouth, torso, head — 6–9 per creature minimum) multiplied by on-screen performer count, which requirement 1 and 5 explicitly forbid reducing. Closing the remaining gap would require true cross-creature GPU instancing of animated parts (a materially larger rig rework, carrying real risk of subtle per-creature pose bugs, not attempted without separate approval) or reducing triangle density per creature (risking visual identity, against requirement 2). **Stopping here, as instructed, to present these measured results and ask for a decision on the performance budget rather than proceeding to T12 or silently claiming PF1 compliance.**
