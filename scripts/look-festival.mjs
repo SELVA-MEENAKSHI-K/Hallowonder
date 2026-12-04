@@ -23,9 +23,11 @@ try {
   await page.goto(`${BASE}/dev/festival?area=${area}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: /^Start/ }).click();
-  await page.waitForTimeout(4000);
+  const wait1 = Number(process.env.WAIT1 ?? 4000);
+  const wait2 = Number(process.env.WAIT2 ?? 3000);
+  await page.waitForTimeout(wait1);
   await page.screenshot({ path: `.logs/festival/${area}-1.png` });
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(wait2);
   await page.screenshot({ path: `.logs/festival/${area}-2.png` });
 
   console.log(JSON.stringify({ area, errors }, null, 2));

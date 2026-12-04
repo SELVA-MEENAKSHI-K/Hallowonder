@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { festivalAudio } from '@/services/audio/festivalEngine';
 import { useFestivalStore } from '@/modules/happyhaunts/festival/store';
+import type { AreaId } from '@/modules/happyhaunts/festival/layout';
 import { FestivalCameraDirector } from '@/modules/happyhaunts/festival/FestivalCameraDirector';
 import { MusicGarden } from '@/modules/happyhaunts/festival/areas/MusicGarden';
 import { DanceParty } from '@/modules/happyhaunts/festival/areas/DanceParty';
 import { SingingShow } from '@/modules/happyhaunts/festival/areas/SingingShow';
 import { ArrivalPlaza } from '@/modules/happyhaunts/festival/areas/ArrivalPlaza';
+import { GrandFinale } from '@/modules/happyhaunts/festival/areas/GrandFinale';
 import { LyricsPanel } from '@/modules/happyhaunts/festival/HUD/LyricsPanel';
 import { Fireworks, Notes } from '@/modules/happyhaunts/festival/world/Effects';
 
@@ -17,7 +19,8 @@ import { Fireworks, Notes } from '@/modules/happyhaunts/festival/world/Effects';
  */
 export default function FestivalHarness() {
   const params = new URLSearchParams(window.location.search);
-  const area = params.get('area') ?? 'garden';
+  const areaParam = params.get('area') ?? 'garden';
+  const area: AreaId = (['festival', 'dance', 'singing', 'garden', 'finale'] as const).includes(areaParam as AreaId) ? (areaParam as AreaId) : 'garden';
   const [started, setStarted] = useState(false);
   const go = useFestivalStore((s) => s.go);
   const toggleMute = useFestivalStore((s) => s.toggleMute);
@@ -25,7 +28,7 @@ export default function FestivalHarness() {
 
   const start = () => {
     festivalAudio.init();
-    go(area as 'garden');
+    go(area);
     setStarted(true);
   };
 
@@ -52,6 +55,7 @@ export default function FestivalHarness() {
           <DanceParty active={area === 'dance'} low={false} />
           <SingingShow active={area === 'singing'} />
           <ArrivalPlaza active={area === 'festival'} />
+          {area === 'finale' && <GrandFinale />}
           <Fireworks />
           <Notes />
         </Canvas>
