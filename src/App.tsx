@@ -28,6 +28,7 @@ const NotFound = lazy(() => import('@/modules/wonderworld/NotFound'));
  */
 const WorldKitHarness = import.meta.env.DEV || import.meta.env.VITE_HARNESS === '1' ? lazy(() => import('@/modules/dev/WorldKitHarness')) : null;
 const RigLab = import.meta.env.DEV || import.meta.env.VITE_HARNESS === '1' ? lazy(() => import('@/modules/dev/RigLab')) : null;
+const FestivalHarness = import.meta.env.DEV || import.meta.env.VITE_HARNESS === '1' ? lazy(() => import('@/modules/dev/FestivalHarness')) : null;
 
 function RequireProfile() {
   const ready = useApp((s) => s.ready);
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="/grownups" element={<Grownups />} />
           {WorldKitHarness && <Route path="/dev/world-kit" element={<WorldKitHarness />} />}
           {RigLab && <Route path="/dev/rig" element={<RigLab />} />}
+          {FestivalHarness && <Route path="/dev/festival" element={<FestivalHarness />} />}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

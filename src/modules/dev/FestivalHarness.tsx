@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { festivalAudio } from '@/services/audio/festivalEngine';
+import { useFestivalStore } from '@/modules/happyhaunts/festival/store';
+import { FestivalCameraDirector } from '@/modules/happyhaunts/festival/FestivalCameraDirector';
+import { MusicGarden } from '@/modules/happyhaunts/festival/areas/MusicGarden';
+import { Fireworks, Notes } from '@/modules/happyhaunts/festival/world/Effects';
+
+/**
+ * DEVELOPMENT ONLY. A harness for looking at each festival area in isolation while it's being built,
+ * before the real swap (T12) wires everything into the live /happyhaunts route. Not part of the
+ * production build — registered the same way RigLab/WorldKitHarness are (DEV or VITE_HARNESS=1 only).
+ */
+export default function FestivalHarness() {
+  const params = new URLSearchParams(window.location.search);
+  const area = params.get('area') ?? 'garden';
+  const [started, setStarted] = useState(false);
+  const go = useFestivalStore((s) => s.go);
+  const toggleMute = useFestivalStore((s) => s.toggleMute);
+  const muted = useFestivalStore((s) => s.muted);
+
+  const start = () => {
+    festivalAudio.init();
+    go(area as 'garden');
+    setStarted(true);
+  };
+
+  return (
+    <div style={{ width: '100vw', height: '100vh', background: '#0b0826', position: 'relative' }} data-testid="festival-harness" data-area={area}>
+      {!started && (
+        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', zIndex: 10 }}>
+          <button onClick={start} style={{ padding: '12px 24px', fontSize: 18 }}>
+            Start ({area})
+          </button>
+        </div>
+      )}
+      <button onClick={toggleMute} style={{ position: 'absolute', top: 12, right: 12, zIndex: 10 }}>
+        {muted ? 'Unmute' : 'Mute'}
+      </button>
+      {started && (
+        <Canvas camera={{ position: [0, 10, 24], fov: 48 }} gl={{ antialias: true }}>
+          <color attach="background" args={['#0b0826']} />
+          <fog attach="fog" args={['#1f0f47', 55, 175]} />
+          <hemisphereLight args={['#a6a0ff', '#3a1650', 1.15]} />
+          <directionalLight position={[16, 30, 18]} intensity={1.4} />
+          <FestivalCameraDirector reduced={false} paused={false} />
+          <MusicGarden active={area === 'garden'} />
+          <Fireworks />
+          <Notes />
+        </Canvas>
+      )}
+    </div>
+  );
+}
