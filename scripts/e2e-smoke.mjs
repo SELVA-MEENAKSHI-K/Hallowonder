@@ -123,70 +123,40 @@ await step('3D hub portal label buttons navigate', async () => {
   await page.waitForURL(/\/memory/);
 });
 
-/* ---------- HappyHaunts (rewritten for the Hatching Hollow glade; same assertions and test ids as before, D1) ---------- */
-await step('HappyHaunts: empty state → hatch → name validation → save → persist → edit → copy → delete', async () => {
+/* ---------- HappyHaunts (rewritten for the Music Festival concept, G2: the smoke suite always describes
+   what is actually live at each route. There is no character-creation form in this module (D2), so these
+   steps drive the festival's own journey instead: enter, switch areas via the nav dock, use a per-object
+   twin (ActionDock), and confirm Back returns to WonderWorld. The dedicated scripts/e2e-happyhaunts.mjs
+   (Hatching Hollow) and scripts/e2e-happyhaunts-festival.mjs (this concept, in depth) cover the rest. ---------- */
+await step('HappyHaunts: enter the festival, switch areas, use a twin control, and go back', async () => {
   await page.goto(BASE + '/happyhaunts');
-  await page.getByTestId('empty-state').waitFor();
-  await page.getByTestId('new-character').click();
-  await page.getByTestId('glade-stage').waitFor();
+  await page.getByTestId('festival-intro').waitFor();
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  expect((await page.getByRole('heading', { level: 1 }).first().innerText()).includes('HappyHaunts'), 'h1 missing HappyHaunts');
+  await page.getByTestId('enter-festival').click();
+  await page.getByTestId('festival-stage').waitFor();
+  await page.waitForTimeout(1500);
+  await shot(page, '03-happyhaunts-festival');
+  await page.getByTestId('area-garden').click();
+  await page.waitForTimeout(1200);
   await page.getByTestId('dock-toggle').click();
-  await page.getByTestId('dock-egg-pumpkin').click();
-  for (let i = 0; i < 7; i++) {
-    await page.getByTestId('dock-warm-egg').click();
-    await page.waitForTimeout(100);
-  }
-  await page.waitForTimeout(900);
+  await page.getByTestId('dock-instrument-0').click();
   await page.getByTestId('dock-toggle').click();
-  await page.getByTestId('station-tree').click();
-  await page.waitForTimeout(1000);
-  await page.getByTestId('dock-toggle').click();
-  await page.getByTestId('dock-accessory-wizard-hat').click();
-  await page.getByTestId('dock-expression-excited').click();
-  await page.getByTestId('dock-toggle').click();
-  await page.getByTestId('station-meadow').click();
-  await page.waitForTimeout(800);
-  await page.getByTestId('save-character').click();
-  await visible(page, 'Please give your friend a name');
-  await page.getByLabel('Name', { exact: true }).fill('call 555 123 4567');
-  await page.getByTestId('save-character').click();
-  await visible(page, 'web links, emails or phone numbers');
-  await page.getByLabel('Name', { exact: true }).fill('Sir Glowbert');
-  await shot(page, '03-character-editor');
-  await page.getByTestId('save-character').click();
-  await page.getByTestId('character-list').waitFor();
-  await page.reload();
-  await page.getByRole('heading', { name: 'Sir Glowbert' }).first().waitFor();
-  await page.getByRole('button', { name: /Edit/ }).first().click();
-  await page.getByTestId('glade-stage').waitFor();
-  await page.getByTestId('station-meadow').click();
-  await page.waitForTimeout(800);
-  await page.getByLabel('Name', { exact: true }).fill('Sir Glowbert II');
-  await page.getByTestId('save-character').click();
-  await page.getByRole('heading', { name: 'Sir Glowbert II' }).first().waitFor();
-  await page.getByRole('button', { name: /Copy/ }).first().click();
-  await page.waitForFunction(() => document.querySelectorAll('[data-testid=character-list] > li').length === 2);
-  await page.getByRole('button', { name: 'Delete Sir Glowbert II Jr.' }).click();
-  await page.getByRole('button', { name: 'Yes, remove it' }).click();
-  await page.waitForFunction(() => document.querySelectorAll('[data-testid=character-list] > li').length === 1);
+  await shot(page, '04-happyhaunts-garden');
+  await page.getByTestId('festival-back').click();
+  await page.waitForURL(/\/world$/);
 });
-await step('HappyHaunts: starter friend adopt', async () => {
-  await page.goto(BASE + '/happyhaunts'); // fresh load, so no leftover toast can overlap the faraway-eggs section
-  await page.waitForTimeout(600);
-  await page.getByTestId('adopt-cempa').scrollIntoViewIfNeeded();
-  await page.getByTestId('adopt-cempa').click();
-  await page.getByTestId('glade-stage').waitFor();
-  await page.getByTestId('dock-toggle').click();
-  for (let i = 0; i < 7; i++) {
-    await page.getByTestId('dock-warm-egg').click();
-    await page.waitForTimeout(100);
-  }
-  await page.waitForTimeout(900);
-  await page.getByTestId('dock-toggle').click();
-  await page.getByTestId('station-meadow').click();
-  await page.waitForTimeout(800);
-  await page.getByTestId('save-character').click();
-  await page.waitForFunction(() => document.querySelectorAll('[data-testid=character-list] > li').length === 2);
-  await shot(page, '04-happyhaunts');
+await step('HappyHaunts: auto-tour starts, manual nav still works, and the tour can be stopped', async () => {
+  await page.goto(BASE + '/happyhaunts');
+  await page.getByTestId('watch-all').click();
+  await page.getByTestId('festival-stage').waitFor();
+  await page.waitForTimeout(500);
+  await page.getByTestId('stop-tour').waitFor();
+  await page.getByTestId('area-singing').click();
+  await page.waitForTimeout(500);
+  expect((await page.getByTestId('area-singing').getAttribute('aria-current')) === 'step', 'manual nav should still work during the tour');
+  await page.getByTestId('stop-tour').click();
+  await page.getByTestId('start-tour').waitFor();
 });
 
 /* ---------- Families ---------- */
