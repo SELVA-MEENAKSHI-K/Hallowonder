@@ -13,6 +13,7 @@ import { LyricsPanel } from '@/modules/happyhaunts/festival/HUD/LyricsPanel';
 import { Fireworks, Notes } from '@/modules/happyhaunts/festival/world/Effects';
 import { FestivalWorld } from '@/modules/happyhaunts/festival/world/World';
 import { PerfProbe } from '@/three/world/PerfProbe';
+import { useQuality } from '@/three/SceneCanvas';
 
 /**
  * DEVELOPMENT ONLY. A harness for looking at each festival area in isolation while it's being built,
@@ -24,6 +25,8 @@ export default function FestivalHarness() {
   const areaParam = params.get('area') ?? 'garden';
   const area: AreaId = (['festival', 'dance', 'singing', 'garden', 'finale'] as const).includes(areaParam as AreaId) ? (areaParam as AreaId) : 'garden';
   const [started, setStarted] = useState(false);
+  const q = useQuality();
+  const low = q.quality === 'low';
   const go = useFestivalStore((s) => s.go);
   const toggleMute = useFestivalStore((s) => s.toggleMute);
   const muted = useFestivalStore((s) => s.muted);
@@ -54,9 +57,9 @@ export default function FestivalHarness() {
           <directionalLight position={[16, 30, 18]} intensity={1.4} />
           <PerfProbe />
           <FestivalCameraDirector reduced={false} paused={false} />
-          <FestivalWorld low={false} />
+          <FestivalWorld low={low} />
           <MusicGarden active={area === 'garden'} />
-          <DanceParty active={area === 'dance'} low={false} />
+          <DanceParty active={area === 'dance'} low={low} />
           <SingingShow active={area === 'singing'} />
           <ArrivalPlaza active={area === 'festival'} />
           {area === 'finale' && <GrandFinale />}
