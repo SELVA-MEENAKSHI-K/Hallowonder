@@ -1,5 +1,7 @@
 # HappyHaunts: open items
 
+**Note (concept revision):** the specification was revised — HappyHaunts is becoming a 3D Music Festival (see `requirements.md`, `SPECIFICATION APPROVED`). Everything below describes the preserved Hatching Hollow glade (`HappyHaunts.glade.tsx` and its supporting folders), which is no longer the live route but remains in the codebase per the revision's rollback mechanics. These items stay open against that preserved implementation and are unrelated to the new festival work, which will track its own open items separately once implementation begins.
+
 Items that are not passed. They stay here until you have judged them or they are fixed and re-checked. Nothing in this list is marked as passed.
 
 ## From T3 (character rig additions), visual checks
