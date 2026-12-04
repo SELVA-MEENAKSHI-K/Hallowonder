@@ -4,7 +4,7 @@ import { midi } from '@/services/audio/festivalSongs';
 import { vocalNotes } from '@/services/audio/festivalEngine';
 
 const SPECIES_IDS = Object.keys(FESTIVAL_SPECIES) as FestivalSpecies[];
-const finite = (p: Record<string, number>) => Object.values(p).every((v) => Number.isFinite(v));
+const finite = (p: object) => Object.values(p).every((v) => Number.isFinite(v));
 
 describe('festivalPose', () => {
   it('is finite for every move, swept across a wide beat and seed range, for every species context', () => {
