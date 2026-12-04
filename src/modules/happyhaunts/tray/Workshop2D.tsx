@@ -6,7 +6,7 @@ import { ACCESSORIES, COSTUMES, EXPRESSIONS, PALETTE, PERSONALITIES, SPECIES, ST
 import { EGGS } from '@/content/eggs';
 import { MOVES, TEMPOS, MAX_MOVES } from '@/content/moves';
 import { PATTERNS } from '@/content/paints';
-import { CharacterBadge } from '../HappyHaunts';
+import { CharacterBadge } from '../HappyHaunts.glade';
 import { RANGES, SHAPE_KEYS, appliesTo, partLabel, type ShapeKey } from '../sculpt/shape';
 import type { HauntCharacter } from '@/types';
 import type { CharacterDraft } from '../data';

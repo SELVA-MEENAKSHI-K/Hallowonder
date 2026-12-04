@@ -15,7 +15,7 @@ import { validateName, validateText } from '@/lib/validation';
 import { newId } from '@/lib/id';
 import { useApp } from '@/store/useApp';
 import type { HauntCharacter } from '@/types';
-import { CharacterBadge } from './HappyHaunts';
+import { CharacterBadge } from './HappyHaunts.glade';
 
 type Draft = Omit<HauntCharacter, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: number };
 

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { SPECIES } from '@/content/characters';
-import { CharacterBadge } from '../HappyHaunts';
+import { CharacterBadge } from '../HappyHaunts.glade';
 import type { HauntCharacter } from '@/types';
 
 interface Props {
