@@ -10,7 +10,7 @@ import type { HauntCharacter, MoveId, Tempo } from '@/types';
 import type { CharacterDraft } from '../data';
 import type { RoutineProp } from '@/three/CharacterModel';
 import { buildGlade, gladeFireflySpawn } from './gladeBuilders';
-import { gladeGround, gladeRailKeys } from './gladeLayout';
+import { gladeGround, gladeRailKeys, heroStandAt } from './gladeLayout';
 import { GLADE_ATMO } from './gladeAtmosphere';
 import { HeroFriend } from './HeroFriend';
 import { EggNest } from './stations/EggNest';
@@ -19,6 +19,7 @@ import { CostumeTree } from './stations/CostumeTree';
 import { DanceFloor } from './stations/DanceFloor';
 import { FriendshipMeadow } from './stations/FriendshipMeadow';
 import type { StationId } from './gladeLayout';
+import { stationIndex } from './journey';
 import { type ShapeKey } from '../sculpt/shape';
 
 export interface GladeApi {
@@ -65,6 +66,7 @@ export function GladeScene({ ctx, station, hatched, draft, autoChoice, meadowVis
   useRailCamera(rail, ctx.smooth, { calm: ctx.calm });
 
   const routine: RoutineProp | undefined = draft.dance && draft.dance.moves.length > 0 ? { moves: draft.dance.moves, tempo: draft.dance.tempo, runId: playing ? 1 : 0, onBeat: () => undefined, onDone: () => undefined } : undefined;
+  const activeStand = useMemo(() => heroStandAt(stationIndex(station)), [station]);
 
   return (
     <>
@@ -79,7 +81,9 @@ export function GladeScene({ ctx, station, hatched, draft, autoChoice, meadowVis
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
       <SoftShadows blobs={set.blobs} glow={glow} ground={gladeGround} />
-      <Fireflies count={Math.max(24, Math.round(120 * ctx.quality.particles))} calm={ctx.calm} glow={glow} spawn={gladeFireflySpawn} seed={5252} />
+      <Fireflies count={Math.max(30, Math.round(160 * ctx.quality.particles))} calm={ctx.calm} glow={glow} spawn={gladeFireflySpawn} seed={5252} />
+      {/* a warm pool of light over whichever station the explorer is at, so it always feels like the lit, inhabited heart of the glade */}
+      <pointLight position={[activeStand.x, activeStand.y + 2.6, activeStand.z]} color="#ffcf8a" intensity={22} distance={10} decay={2} />
 
       {station === 'nest' && (
         <EggNest calm={ctx.calm} onHatched={api.onHatched} autoChoice={autoChoice} onAnnounce={onAnnounce} registerActions={registerActions} />

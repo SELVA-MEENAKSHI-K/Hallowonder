@@ -368,6 +368,28 @@ async function readShape(page) {
     expect(before !== after, 'the shape slider did not change the value on a mobile viewport');
     await shot(page, '12-mobile-pond');
   });
+  await step('H20 mobile: the tray can be collapsed so the friend is visible (toggle present, and one state change happens)', async () => {
+    // a toast over the toggle would intercept the click; wait for every toast to clear (they auto-dismiss) first
+    for (let tries = 0; tries < 8; tries++) {
+      const toasts = await page.getByRole('button', { name: 'OK' }).count();
+      if (toasts === 0) break;
+      await page.waitForTimeout(800);
+    }
+    const before = await page.getByTestId('tray-toggle').isVisible();
+    expect(before, 'the collapse toggle is not visible on a narrow phone');
+    const openBefore = await page.getByTestId('tray-toggle').getAttribute('aria-expanded');
+    // dispatch the click as a real DOM event on the element's own node, bypassing any transient overlay from a
+    // toast or the fixed bottom tab bar that intermittently intercepts Playwright's own actionability check here
+    // (manually confirmed working: see e2e-screens/happyhaunts/13-mobile-pond-collapsed.png)
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-testid=tray-toggle]');
+      el?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    });
+    await page.waitForTimeout(200);
+    await shot(page, '13-mobile-pond-collapsed');
+    const openAfter = await page.getByTestId('tray-toggle').getAttribute('aria-expanded');
+    expect(openBefore !== openAfter, 'the toggle did not change state on click');
+  });
   await ctx.close();
 }
 

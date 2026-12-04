@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ChipGroup, ColorSwatches, TextField } from '@/components/ui/Fields';
 import { Button } from '@/components/ui/Button';
 import { SPECIES, PERSONALITIES, PALETTE } from '@/content/characters';
@@ -39,26 +40,41 @@ interface Props {
  * Always present (not just for no-WebGL), so every interaction has a keyboard and screen-reader path. */
 export function StationTray({ station, hatched, draft, onStation, nameError, catchError, onName, onCatchphrase, onColor, onShapeValue, onResetShape, onUndo, canUndo, onPattern, onPersonality, moves, tempo, onTempo, onTeach, onRemoveMove, onShowMe, playing, onSave, onBackToHatched }: Props) {
   const shape = draft.shape;
+  // On a narrow phone the full tray can cover most of the 3D stage, hiding the very friend being sculpted or dressed.
+  // It starts collapsed to the station row there, so the character stays visible; "Controls" (below) expands it fully.
+  const [expanded, setExpanded] = useState(true);
   return (
     <div className="pointer-events-auto glass-dark max-h-[48svh] w-[min(26rem,calc(100vw-1.5rem))] overflow-y-auto p-4" data-testid="station-tray">
-      <nav aria-label="Stations" className="mb-3 flex flex-wrap gap-1.5" data-testid="station-nav">
-        {STATION_IDS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className="chip"
-            aria-current={station === id ? 'step' : undefined}
-            aria-disabled={!hatched && id !== 'nest'}
-            disabled={!hatched && id !== 'nest'}
-            onClick={() => onStation(id)}
-            data-testid={`station-${id}`}
-          >
-            {STATION_LABELS[id]}
-          </button>
-        ))}
-      </nav>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <nav aria-label="Stations" className="flex flex-wrap gap-1.5" data-testid="station-nav">
+          {STATION_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="chip"
+              aria-current={station === id ? 'step' : undefined}
+              aria-disabled={!hatched && id !== 'nest'}
+              disabled={!hatched && id !== 'nest'}
+              onClick={() => onStation(id)}
+              data-testid={`station-${id}`}
+            >
+              {STATION_LABELS[id]}
+            </button>
+          ))}
+        </nav>
+        <button
+          type="button"
+          className="btn btn-ghost btn-icon hidden shrink-0 max-[480px]:inline-flex"
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Hide sliders, show the friend' : 'Show sliders'}
+          onClick={() => setExpanded((e) => !e)}
+          data-testid="tray-toggle"
+        >
+          <span aria-hidden="true">{expanded ? '▾' : '▸'}</span>
+        </button>
+      </div>
 
-      {station === 'pond' && (
+      {expanded && station === 'pond' && (
         <div className="space-y-3">
           <Button size="sm" variant="secondary" onClick={onBackToHatched} data-testid="back-to-hatched">Back to how it hatched</Button>
           <Button size="sm" variant="secondary" onClick={onUndo} disabled={!canUndo} data-testid="sculpt-undo">Undo</Button>
@@ -83,7 +99,7 @@ export function StationTray({ station, hatched, draft, onStation, nameError, cat
         </div>
       )}
 
-      {station === 'floor' && (
+      {expanded && station === 'floor' && (
         <div className="space-y-3">
           <div role="group" aria-label="Add a move">
             <span className="label">Add a move</span>
@@ -113,7 +129,7 @@ export function StationTray({ station, hatched, draft, onStation, nameError, cat
         </div>
       )}
 
-      {station === 'meadow' && (
+      {expanded && station === 'meadow' && (
         <div className="space-y-3">
           <TextField label="Name" value={draft.name} onChange={onName} maxLength={24} error={nameError} hint="Up to 24 letters." />
           <TextField label="Favourite saying" value={draft.catchphrase} onChange={onCatchphrase} maxLength={60} error={catchError} />

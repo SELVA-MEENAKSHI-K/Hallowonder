@@ -1,0 +1,60 @@
+/* single night-time look: dark by design */
+:root { --ink: #fff6ff; --night: #0b0826; --plum: rgba(30, 14, 66, .66); --pumpkin: #ff8a24; --butter: #ffe27a; --display: 'Bagel Fat One', 'Cooper Black', cursive; --body: 'Quicksand', 'Trebuchet MS', sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body, #root, .stage { height: 100%; margin: 0; }
+body { background: var(--night); color: var(--ink); font-family: var(--body); font-weight: 700; overflow: hidden; }
+.stage { position: relative; overflow: hidden; }
+canvas { touch-action: none; display: block; }
+button { font: inherit; color: var(--ink); cursor: pointer; border: 0; }
+button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
+.intro, .hud { position: absolute; inset: 0; pointer-events: none; }
+.intro { display: grid; place-items: end center; padding: 0 16px max(5vh, env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent 38%, rgba(11, 8, 38, .88) 94%); }
+.intro-inner { text-align: center; pointer-events: auto; max-width: 100%; }
+h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 12vw, 8rem); display: flex; justify-content: center; }
+h1 span { display: inline-block; color: var(--butter); text-shadow: 0 .06em 0 #e0541c, 0 .1em 0 #7a1f7a, 0 0 .5em rgba(255, 138, 36, .65); animation: bob 1.9s ease-in-out infinite; }
+h1 span:nth-child(n+6) { color: #ffa13d; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-.09em) rotate(3deg) } }
+.intro p { font-size: clamp(1rem, 2.4vw, 1.35rem); margin: 1rem auto 1.4rem; max-width: 34ch; text-shadow: 0 2px 8px #000; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.cta button, .ending button { padding: .95rem 1.6rem; border-radius: 99px; background: var(--plum); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); backdrop-filter: blur(8px); transition: transform .2s; pointer-events: auto; }
+.cta button:hover, .ending button:hover { transform: translateY(-3px) scale(1.03); }
+button.primary { background: linear-gradient(180deg, #ffb545, #ff6a2b); color: #2b0b32; box-shadow: 0 5px 0 #a32b3d, 0 0 34px rgba(255, 138, 36, .55); }
+.intro small { display: block; margin-top: 1rem; opacity: .75; }
+header { position: absolute; top: env(safe-area-inset-top, 0px); left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); }
+header b { font-family: var(--display); font-weight: 400; font-size: clamp(1.15rem, 3vw, 1.7rem); color: var(--butter); text-shadow: 0 2px 0 #c8471f, 0 0 14px rgba(255, 138, 36, .6); }
+header div { display: flex; gap: 8px; }
+.pill { pointer-events: auto; background: var(--plum); border-radius: 99px; padding: .6rem 1rem; font-size: .85rem; backdrop-filter: blur(8px); min-height: 42px; }
+.pill.icon { width: 42px; padding: 0; display: grid; place-items: center; }
+.title { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 78px); left: 16px; right: 16px; text-align: center; animation: announce 7s forwards; }
+.title h2 { font-size: clamp(1.7rem, 5.2vw, 3.6rem); text-shadow: 0 .07em 0 #3a1263, 0 0 .6em var(--hue); }
+.title p { margin: .7rem auto 0; font-size: .95rem; max-width: 46ch; text-shadow: 0 1px 6px #000, 0 0 3px #000; }
+@keyframes announce { 0% { opacity: 0; transform: translateY(20px) scale(.9) } 9%, 82% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-10px) } }
+.lyrics { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 98px); text-align: center; }
+.lyrics p { margin: 0; font-family: var(--display); font-size: clamp(1.15rem, 3.4vw, 2.2rem); text-shadow: 0 2px 0 #2a0d4d, 0 0 12px #000; animation: rise .35s ease-out; }
+.lyrics span { margin-right: .28em; display: inline-block; transition: color .12s, transform .18s; }
+.lyrics span.join { margin-right: 0; }
+.lyrics span.on { color: var(--butter); transform: translateY(-3px); }
+.lyrics .next { font-family: var(--body); font-size: .85rem; opacity: .65; margin-top: .25rem; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) } }
+.ending { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 112px); text-align: center; animation: ending 1.8s ease-out; }
+.ending::before { content: ''; position: absolute; inset: -40px -16px -16px; background: radial-gradient(closest-side, rgba(11, 8, 38, .78), transparent); z-index: -1; }
+.ending h2 { font-size: clamp(2.6rem, 10vw, 6.5rem); color: var(--butter); text-shadow: 0 .07em 0 #d94c1f, 0 0 .6em rgba(255, 138, 36, .8); }
+.ending p { margin: .7rem auto; max-width: 36ch; font-size: clamp(1rem, 2.2vw, 1.3rem); text-shadow: 0 2px 8px #000, 0 0 4px #000; }
+.ending .sub { font-size: .95rem; opacity: .85; margin-bottom: 1.1rem; }
+@keyframes ending { from { opacity: 0; transform: translateY(30px) scale(.92) } }
+nav { position: absolute; bottom: max(12px, env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 7px; background: var(--plum); border-radius: 99px; backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, .35); pointer-events: auto; max-width: calc(100% - 20px); }
+nav button { display: flex; align-items: center; gap: .5rem; background: transparent; border-radius: 99px; padding: .65rem 1rem; font-size: .88rem; white-space: nowrap; min-height: 44px; }
+nav i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); flex: none; }
+nav button:hover { background: rgba(255, 255, 255, .12); }
+nav button[aria-current='true'] { background: var(--c); color: #230a34; }
+nav button[aria-current='true'] i { background: #230a34; box-shadow: none; animation: bob .5s ease-in-out infinite; }
+@media (max-width: 720px) {
+  nav { width: calc(100% - 16px); justify-content: space-between; border-radius: 26px; gap: 0; padding: 5px; }
+  nav button { flex-direction: column; gap: .3rem; padding: .5rem .1rem; font-size: .66rem; flex: 1; border-radius: 20px; white-space: normal; line-height: 1.15; min-width: 0; }
+  .lyrics { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
+  header .pill { font-size: .72rem; padding: .5rem .7rem; }
+  header .pill.icon { padding: 0; }
+}
+.fallback { padding: 15vh 24px; text-align: center; max-width: 40rem; margin: auto; }
+@media (prefers-reduced-motion: reduce) { h1 span, nav i { animation: none !important; } }

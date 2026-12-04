@@ -78,14 +78,19 @@ function Ball({ color, scale = [1, 1, 1], pos = [0, 0.65, 0] as V3, r = 0.6 }: {
   );
 }
 
-/** Rough body ellipsoid per species (centre height and radii), where paint sits just outside the surface. */
-const BODY: Record<Species, { cy: number; r: V3; minY: number }> = {
-  ghost: { cy: 0.62, r: [0.66, 0.66, 0.66], minY: -0.15 },
-  pumpkin: { cy: 0.62, r: [0.62, 0.64, 0.66], minY: -0.5 },
-  bat: { cy: 0.65, r: [0.62, 0.62, 0.62], minY: -0.5 },
-  cat: { cy: 0.65, r: [0.65, 0.62, 0.62], minY: -0.5 },
-  cloud: { cy: 0.65, r: [0.6, 0.6, 0.6], minY: -0.4 },
-  dragon: { cy: 0.65, r: [0.62, 0.62, 0.62], minY: -0.5 },
+/**
+ * Rough body ellipsoid per species (centre height and radii), where paint sits just outside the surface.
+ * Cloud and dragon sit a little proud of their true silhouette (`inflate`), because their bodies are lumpy (cloud: five
+ * overlapping puffs; dragon: a cream belly panel in front) and a paint layer fitted to a plain sphere would be swallowed
+ * by those extra shapes. A small outward push keeps every pattern visible instead of buried just under the surface.
+ */
+const BODY: Record<Species, { cy: number; r: V3; minY: number; inflate: number }> = {
+  ghost: { cy: 0.62, r: [0.66, 0.66, 0.66], minY: -0.15, inflate: 0 },
+  pumpkin: { cy: 0.62, r: [0.62, 0.64, 0.66], minY: -0.5, inflate: 0 },
+  bat: { cy: 0.65, r: [0.62, 0.62, 0.62], minY: -0.5, inflate: 0 },
+  cat: { cy: 0.65, r: [0.65, 0.62, 0.62], minY: -0.5, inflate: 0 },
+  cloud: { cy: 0.72, r: [0.78, 0.74, 0.74], minY: -0.05, inflate: 0.22 },
+  dragon: { cy: 0.65, r: [0.62, 0.62, 0.62], minY: -0.5, inflate: 0.16 },
 };
 
 const _z = new THREE.Vector3(0, 0, 1);
@@ -96,11 +101,14 @@ function buildPattern(species: Species, pattern: PatternId): THREE.BufferGeometr
   const b = BODY[species];
   const parts: THREE.BufferGeometry[] = [];
   if (pattern === 'stripes') {
-    // rings above and below the face go all the way round; the two between leave the front open so the face stays clear
-    for (const [h, full] of [[0.5, true], [0.3, false], [-0.4, true], [-0.2, false]] as [number, boolean][]) {
+    // rings above and below the face go all the way round; the two between leave the front open so the face stays clear.
+    // the dragon's cream belly panel covers the lower-front, so its low rings are pushed further down, under the panel's edge.
+    const lowH = species === 'dragon' ? -0.56 : -0.4;
+    for (const [h, full] of [[0.5, true], [0.3, false], [lowH, true], [-0.2, false]] as [number, boolean][]) {
       if (species === 'ghost' && h < -0.15) continue;
       const k = Math.sqrt(Math.max(0.05, 1 - (h / b.r[1]) ** 2));
-      const g = new THREE.TorusGeometry(b.r[0] * k + 0.012, 0.03, 6, 44, full ? Math.PI * 2 : Math.PI * 1.5);
+      const ringR = (b.r[0] + b.inflate) * k + 0.012;
+      const g = new THREE.TorusGeometry(Math.max(0.1, ringR), 0.034, 6, 44, full ? Math.PI * 2 : Math.PI * 1.5);
       g.rotateX(Math.PI / 2);
       if (!full) g.rotateY(-0.75 * Math.PI);
       g.translate(0, b.cy + h, 0);
@@ -125,17 +133,21 @@ function buildPattern(species: Species, pattern: PatternId): THREE.BufferGeometr
       if (d.y < b.minY) continue;
       // keep clear of the face: the front, between the cheeks, from just under the mouth to just above the eyes
       if (d.z > 0.25 && Math.abs(d.x) < 0.72 && d.y > -0.5 && d.y < 0.66) continue;
+      // the dragon's cream belly panel sits low and centre-front: keep spots and stars off it, or they are hidden underneath
+      if (species === 'dragon' && d.z > 0.1 && Math.abs(d.x) < 0.78 && d.y < 0.2) continue;
       dirs.push(d);
     }
     const stride = Math.max(1, Math.floor(dirs.length / 14));
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
+    const markerScale = species === 'cloud' ? 1.3 : 1;
     for (let i = 0; i < dirs.length; i += stride) {
       const d = dirs[i];
-      const g = pattern === 'spots' ? new THREE.CircleGeometry(0.085 + (i % 3) * 0.015, 14) : new THREE.ShapeGeometry(star);
-      if (pattern === 'stars') g.scale(1.7, 1.7, 1);
+      const g = pattern === 'spots' ? new THREE.CircleGeometry((0.085 + (i % 3) * 0.015) * markerScale, 14) : new THREE.ShapeGeometry(star);
+      if (pattern === 'stars') g.scale(1.7 * markerScale, 1.7 * markerScale, 1);
       q.setFromUnitVectors(_z, d);
-      m4.compose(new THREE.Vector3(d.x * (b.r[0] + 0.012), b.cy + d.y * (b.r[1] + 0.012), d.z * (b.r[2] + 0.012)), q, new THREE.Vector3(1, 1, 1));
+      const rr: V3 = [b.r[0] + b.inflate + 0.012, b.r[1] + b.inflate + 0.012, b.r[2] + b.inflate + 0.012];
+      m4.compose(new THREE.Vector3(d.x * rr[0], b.cy + d.y * rr[1], d.z * rr[2]), q, new THREE.Vector3(1, 1, 1));
       g.applyMatrix4(m4);
       parts.push(g);
     }
@@ -153,10 +165,33 @@ function buildPattern(species: Species, pattern: PatternId): THREE.BufferGeometr
 function PatternLayer({ species, pattern, color }: { species: Species; pattern: PatternId; color: string }) {
   const geo = useMemo(() => buildPattern(species, pattern), [species, pattern]);
   useEffect(() => () => geo?.dispose(), [geo]);
+  const isPale = useMemo(() => {
+    const c = new THREE.Color(color);
+    return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b > 0.72;
+  }, [color]);
   if (!geo) return null;
+  const markerIntensity = pattern === 'stars' ? 0.45 : 0.2;
   return (
-    <mesh geometry={geo}>
-      <meshStandardMaterial color={color} roughness={0.6} emissive={color} emissiveIntensity={0.2} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+    <>
+      {(pattern === 'spots' || pattern === 'stars') && (
+        <OutlineLayer species={species} pattern={pattern} />
+      )}
+      <mesh geometry={geo} renderOrder={1}>
+        <meshStandardMaterial color={color} roughness={0.55} emissive={color} emissiveIntensity={markerIntensity} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+      </mesh>
+    </>
+  );
+}
+
+function OutlineLayer({ species, pattern }: { species: Species; pattern: PatternId }) {
+  const geo = useMemo(() => buildPattern(species, pattern), [species, pattern]);
+  useEffect(() => () => geo?.dispose(), [geo]);
+  if (!geo) return null;
+  // sits a touch further out and a good deal bigger than the marker itself, so a rim of dark shows all the way round
+  // even on a very light body (the case that needed the most help was pale cream stars)
+  return (
+    <mesh geometry={geo} scale={1.05} renderOrder={0}>
+      <meshBasicMaterial color="#2a1b5e" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
     </mesh>
   );
 }
@@ -263,7 +298,7 @@ function Costume({ id, accent }: { id: string; accent: string }) {
   return null;
 }
 
-function Accessory({ id, accent, armRef, topY }: { id: string; accent: string; armRef: React.RefObject<THREE.Group>; topY: number }) {
+function Accessory({ id, accent, armRef, topY, eyes = 1 }: { id: string; accent: string; armRef: React.RefObject<THREE.Group>; topY: number; eyes?: number }) {
   switch (id) {
     case 'wizard-hat':
       return (
@@ -304,8 +339,9 @@ function Accessory({ id, accent, armRef, topY }: { id: string; accent: string; a
         </group>
       );
     case 'glasses':
+      // the frames grow and spread with Eye size, so they always sit around the eyes instead of pinching or floating off them
       return (
-        <group position={[0, 0.78, 0.6]}>
+        <group position={[0, 0.78, 0.6]} scale={eyes}>
           {[-1, 1].map((s) => (
             <mesh key={s} position={[s * 0.2, 0, 0]}><torusGeometry args={[0.1, 0.018, 6, 16]} /><meshStandardMaterial color="#33295e" /></mesh>
           ))}
@@ -557,7 +593,7 @@ export function CharacterModel({ species, color, accent, expression = 'happy', a
         {/* the body is stretched by height and width, so the face is scaled back to stay round */}
         <Face expression={expression} eyeL={eyeL} eyeR={eyeR} eyes={sh?.eyes} cheeks={sh?.cheeks} faceScale={[kHead / kW, kHead / kH, kHead / kW]} />
         <Costume id={costume} accent={accent} />
-        <Accessory id={accessory} accent={accent} armRef={armR} topY={topY} />
+        <Accessory id={accessory} accent={accent} armRef={armR} topY={topY} eyes={sh?.eyes} />
       </group>
       {/* soft contact shadow */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} scale={[scale * kW, scale * kW, scale]}>
