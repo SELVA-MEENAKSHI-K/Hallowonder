@@ -1,4 +1,4 @@
-# HALLOWONDER – The Happier Side of Halloween
+<img width="2752" height="1536" alt="Gemini_Generated_Image_3ksvnx3ksvnx3ksv (3)" src="https://github.com/user-attachments/assets/ea51d27c-1c7f-425c-addf-e251332d0c0c" /><img width="2752" height="1536" alt="Gemini_Generated_Image_3ksvnx3ksvnx3ksv (2)" src="https://github.com/user-attachments/assets/e851aace-73c0-4e01-8fec-65f3da801a31" /># HALLOWONDER – The Happier Side of Halloween
 <img width="2752" height="1536" alt="Gemini_Generated_Image_3ksvnx3ksvnx3ksv" src="https://github.com/user-attachments/assets/25ad5043-ac43-4a20-8969-0cae1016e57d" />
 
 
@@ -57,9 +57,6 @@ The Firebase path is implemented and type-checked but has **not been exercised a
 3. Run `npm run validate:content`.
 4. Optional: a dedicated 3D scene. Create a component in `src/three/environments/` and register its `sceneId` in `registry.tsx`. Without one, a generic autumn scene is used.
 
-![Uploading Gemini_Generated_Image_3ksvnx3ksvnx3ksv (1).png…]()
-
-
 ## Project structure
 ```
 .kiro/            specs (requirements/design/tasks), steering, hooks
@@ -85,6 +82,9 @@ src/
 * Keyboard navigation, skip link, focus rings, labelled 3D regions with text/list alternatives, calm-motion setting plus `prefers-reduced-motion`, sound off by default, no flashing effects.
 * 3D falls back to illustrated 2D when WebGL is missing, fails, or is forced off with `?nogl=1`. `?quality=low|medium|high` overrides the quality tier.
 * This project does **not** claim compliance with COPPA, GDPR-K or any other law. It has not been audited.
+
+  ![Uploading Gemini_Generated_Image_3ksvnx3ksvnx3ksv (3).png…]()
+
 
 ## Languages
 UI strings go through `src/lib/i18n.ts` (English complete, Tamil starter set that falls back to English). Tamil text should be reviewed by a fluent speaker. Story content is English; the data model is ready for per-field translations.
