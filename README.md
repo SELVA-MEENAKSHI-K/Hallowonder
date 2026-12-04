@@ -56,7 +56,8 @@ The Firebase path is implemented and type-checked but has **not been exercised a
 2. Add `"<id>"` to `public/content/destinations/index.json`.
 3. Run `npm run validate:content`.
 4. Optional: a dedicated 3D scene. Create a component in `src/three/environments/` and register its `sceneId` in `registry.tsx`. Without one, a generic autumn scene is used.
-5.  ![Uploading Gemini_Generated_Image_3ksvnx3ksvnx3ksv (1).png…]()
+
+![Uploading Gemini_Generated_Image_3ksvnx3ksvnx3ksv (1).png…]()
 
 
 ## Project structure
