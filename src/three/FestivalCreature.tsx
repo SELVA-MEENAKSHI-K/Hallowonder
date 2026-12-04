@@ -188,6 +188,22 @@ function buildMouthOpenGeometry(): THREE.BufferGeometry {
   ]);
 }
 
+/** One arm's capsule + hand (same limb colour, same rigid parent — the arm's own rotating group) merged. */
+function buildArmGeometry(side: 1 | -1, limbColor: string): THREE.BufferGeometry {
+  return mergeBody([
+    { geo: capsule, color: col(limbColor), p: [side * 0.07, -0.24, 0], s: [0.11, 0.11, 0.11], r: [0, 0, side * 0.28] },
+    { geo: lowSphere, color: col(limbColor), p: [side * 0.15, -0.5, 0], s: [0.15, 0.15, 0.15] },
+  ]);
+}
+
+/** The singer's handheld microphone (stand + ball head, 2 parts, static relative to the arm). */
+function buildMicGeometry(): THREE.BufferGeometry {
+  return mergeBody([
+    { geo: cyl, color: col('#32264f'), s: [0.045, 0.34, 0.045] },
+    { geo: lowSphere, color: col('#ffd76a'), p: [0, 0.22, 0], s: [0.12, 0.12, 0.12] },
+  ]);
+}
+
 /** Builds the merged static-body geometry for one species + its current body colour. Memoised by caller. */
 function buildBodyGeometry(type: FestivalSpecies, body: string): THREE.BufferGeometry {
   const b = col(body);
@@ -439,7 +455,13 @@ export const FestivalCreature = forwardRef<THREE.Group, FestivalCreatureProps>(f
   const eyeGeo = useMemo(() => buildEyePairGeometry(e), [e]);
   const cheekGeo = useMemo(() => buildCheeksGeometry(), []);
   const mouthOpenGeo = useMemo(() => buildMouthOpenGeometry(), []);
-  useEffect(() => () => { eyeGeo.dispose(); cheekGeo.dispose(); mouthOpenGeo.dispose(); }, [eyeGeo, cheekGeo, mouthOpenGeo]);
+  const limbColor = sp.limb === sp.body ? body : sp.limb;
+  const armLeftGeo = useMemo(() => buildArmGeometry(-1, limbColor), [limbColor]);
+  const armRightGeo = useMemo(() => buildArmGeometry(1, limbColor), [limbColor]);
+  const micGeo = useMemo(() => buildMicGeometry(), []);
+  useEffect(() => () => {
+    eyeGeo.dispose(); cheekGeo.dispose(); mouthOpenGeo.dispose(); armLeftGeo.dispose(); armRightGeo.dispose(); micGeo.dispose();
+  }, [eyeGeo, cheekGeo, mouthOpenGeo, armLeftGeo, armRightGeo, micGeo]);
   return (
     <group
       ref={(el) => setForwardedRef(ref, root, el)}
@@ -475,12 +497,10 @@ export const FestivalCreature = forwardRef<THREE.Group, FestivalCreatureProps>(f
           {type !== 'bat' &&
             [-1, 1].map((i, n) => (
               <group key={i} ref={(el) => { arms.current[n] = el; }} position={[i * 0.68, 0.0, 0.05]}>
-                <M g={capsule} m={limb} p={[i * 0.07, -0.24, 0]} s={0.11} r={[0, 0, i * 0.28]} />
-                <M g={lowSphere} m={limb} p={[i * 0.15, -0.5, 0]} s={0.15} />
+                <mesh geometry={i < 0 ? armLeftGeo : armRightGeo} material={vertexBodyMat} />
                 {role === 'singer' && n === 1 && (
                   <group position={[i * 0.12, -0.55, 0.12]} rotation={[Math.PI, 0, 0.5]}>
-                    <M g={cyl} m={festivalMat('#32264f', 0.1, 0.3)} s={[0.045, 0.34, 0.045]} />
-                    <M g={lowSphere} m={festivalMat('#ffd76a', 0.8, 0.3)} p={[0, 0.22, 0]} s={0.12} />
+                    <mesh geometry={micGeo} material={vertexBasicMat} />
                   </group>
                 )}
               </group>
