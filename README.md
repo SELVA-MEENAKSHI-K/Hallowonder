@@ -1,4 +1,6 @@
 # HALLOWONDER – The Happier Side of Halloween
+<img width="2752" height="1536" alt="Gemini_Generated_Image_3ksvnx3ksvnx3ksv" src="https://github.com/user-attachments/assets/25ad5043-ac43-4a20-8969-0cae1016e57d" />
+
 
 An immersive, child-friendly 3D web universe: friendly ghosts, pumpkin families, kindness, creativity, and a **WonderMap** globe that shows how real communities around the world celebrate, remember and share happiness. *One World, Many Celebrations, Endless Happiness.*
 
@@ -54,6 +56,8 @@ The Firebase path is implemented and type-checked but has **not been exercised a
 2. Add `"<id>"` to `public/content/destinations/index.json`.
 3. Run `npm run validate:content`.
 4. Optional: a dedicated 3D scene. Create a component in `src/three/environments/` and register its `sceneId` in `registry.tsx`. Without one, a generic autumn scene is used.
+5.  ![Uploading Gemini_Generated_Image_3ksvnx3ksvnx3ksv (1).png…]()
+
 
 ## Project structure
 ```
