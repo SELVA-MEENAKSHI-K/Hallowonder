@@ -4,6 +4,7 @@ import { festivalAudio } from '@/services/audio/festivalEngine';
 import { useFestivalStore } from '@/modules/happyhaunts/festival/store';
 import { FestivalCameraDirector } from '@/modules/happyhaunts/festival/FestivalCameraDirector';
 import { MusicGarden } from '@/modules/happyhaunts/festival/areas/MusicGarden';
+import { DanceParty } from '@/modules/happyhaunts/festival/areas/DanceParty';
 import { Fireworks, Notes } from '@/modules/happyhaunts/festival/world/Effects';
 
 /**
@@ -45,6 +46,7 @@ export default function FestivalHarness() {
           <directionalLight position={[16, 30, 18]} intensity={1.4} />
           <FestivalCameraDirector reduced={false} paused={false} />
           <MusicGarden active={area === 'garden'} />
+          <DanceParty active={area === 'dance'} low={false} />
           <Fireworks />
           <Notes />
         </Canvas>
