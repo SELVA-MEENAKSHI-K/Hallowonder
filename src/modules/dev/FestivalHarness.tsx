@@ -5,6 +5,8 @@ import { useFestivalStore } from '@/modules/happyhaunts/festival/store';
 import { FestivalCameraDirector } from '@/modules/happyhaunts/festival/FestivalCameraDirector';
 import { MusicGarden } from '@/modules/happyhaunts/festival/areas/MusicGarden';
 import { DanceParty } from '@/modules/happyhaunts/festival/areas/DanceParty';
+import { SingingShow } from '@/modules/happyhaunts/festival/areas/SingingShow';
+import { LyricsPanel } from '@/modules/happyhaunts/festival/HUD/LyricsPanel';
 import { Fireworks, Notes } from '@/modules/happyhaunts/festival/world/Effects';
 
 /**
@@ -47,9 +49,15 @@ export default function FestivalHarness() {
           <FestivalCameraDirector reduced={false} paused={false} />
           <MusicGarden active={area === 'garden'} />
           <DanceParty active={area === 'dance'} low={false} />
+          <SingingShow active={area === 'singing'} />
           <Fireworks />
           <Notes />
         </Canvas>
+      )}
+      {started && area === 'singing' && (
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 24, zIndex: 5 }}>
+          <LyricsPanel active />
+        </div>
       )}
     </div>
   );
