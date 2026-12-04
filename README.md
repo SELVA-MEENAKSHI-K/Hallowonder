@@ -1,96 +1,260 @@
-<img width="2752" height="1536" alt="Gemini_Generated_Image_3ksvnx3ksvnx3ksv (3)" src="https://github.com/user-attachments/assets/ea51d27c-1c7f-425c-addf-e251332d0c0c" /><img width="2752" height="1536" alt="Gemini_Generated_Image_3ksvnx3ksvnx3ksv (2)" src="https://github.com/user-attachments/assets/e851aace-73c0-4e01-8fec-65f3da801a31" /># HALLOWONDER – The Happier Side of Halloween
-<img width="2752" height="1536" alt="Gemini_Generated_Image_3ksvnx3ksvnx3ksv" src="https://github.com/user-attachments/assets/25ad5043-ac43-4a20-8969-0cae1016e57d" />
+# 🎃 HALLOWONDER – The Happier Side of Halloween
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/ea51d27c-1c7f-425c-addf-e251332d0c0c" width="100%" alt="HALLOWONDER Project Preview" />
+</p>
 
-An immersive, child-friendly 3D web universe: friendly ghosts, pumpkin families, kindness, creativity, and a **WonderMap** globe that shows how real communities around the world celebrate, remember and share happiness. *One World, Many Celebrations, Endless Happiness.*
+<p align="center">
+  <strong>One World, Many Celebrations, Endless Happiness.</strong>
+</p>
 
-Built with React 18, TypeScript, Vite, Tailwind CSS v4, React Router, Three.js + React Three Fiber + drei, Framer Motion, GSAP, MapLibre GL JS, and optional Firebase (Auth + Firestore).
+<p align="center">
+  An immersive, child-friendly 3D web universe where friendly ghosts, pumpkin families, kindness, creativity, and global celebrations come together.
+</p>
 
-## The eight modules
-| # | Module | What you can do |
+---
+
+## 🌟 About the Project
+
+**HALLOWONDER** transforms the traditional Halloween experience into a positive, creative, and interactive 3D universe designed especially for children.
+
+Explore magical environments, meet friendly characters, discover cultural celebrations, participate in kindness activities, and create wonderful memories.
+
+The project also features **WonderMap**, an interactive globe that introduces how communities around the world celebrate, remember, and share happiness.
+
+## 🖼️ Project Preview
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/e851aace-73c0-4e01-8fec-65f3da801a31" width="100%" alt="HALLOWONDER 3D World Preview" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/25ad5043-ac43-4a20-8969-0cae1016e57d" width="100%" alt="HALLOWONDER Interface Preview" />
+</p>
+
+---
+
+## ✨ The Eight Interactive Modules
+
+| No. | Module | Description |
 |---|---|---|
-| 01 | **WonderWorld** | 3D landing village with a portal, hub with seven doorways, gateway to WonderMap |
-| 02 | **HappyHaunts** | Create/edit/copy/delete friendly characters with a live 3D preview; starter friends inspired by places |
-| 03 | **PumpkinFamilies** | Imaginary families, homes, interactive family tree, positive family activities |
-| 04 | **Dreamland Explorer** | Five fantasy lands in 3D + **WonderMap** (3D globe, flat MapLibre map, festival calendar) |
-| 05 | **Kindness Carnival** | Daily/friendship/sharing/helping/appreciation activities, lantern string, badges (no scores or timers) |
-| 06 | **Imagination Studio** | Pumpkin, costume and house designers with destination-inspired starting points; personal gallery |
-| 07 | **Memory Garden** | Private memory cards that grow into a 3D garden; water daily; achievement lanterns |
-| 08 | **WonderFest** | Costume showcase, pumpkin festival, performances, world celebrations, seasonal fun, messages |
+| 01 | **WonderWorld** | Explore a 3D landing village, magical portal, and seven interactive doorways. |
+| 02 | **HappyHaunts** | Create, edit, copy, and delete friendly Halloween characters with live 3D previews. |
+| 03 | **PumpkinFamilies** | Create imaginary families, explore homes, build family trees, and enjoy positive activities. |
+| 04 | **Dreamland Explorer** | Discover five fantasy lands, WonderMap, a 3D globe, and a global festival calendar. |
+| 05 | **Kindness Carnival** | Participate in friendship, sharing, helping, and appreciation activities. |
+| 06 | **Imagination Studio** | Design pumpkins, costumes, and houses with a personal creative gallery. |
+| 07 | **Memory Garden** | Transform personal memory cards into a growing 3D garden with achievement lanterns. |
+| 08 | **WonderFest** | Experience costume showcases, pumpkin festivals, performances, and world celebrations. |
 
-### WonderMap destinations
-London (UK) · Dublin (Ireland) · Salem (USA) · Mexico (Día de Muertos) · Tokyo (Japan). Each has a dedicated procedural 3D environment, ambient sound, a fictional local character, discoverable objects, activities and **sourced** facts. Every statement is labelled *verified fact*, *documented tradition*, *fictional character* or *imaginary fun*. Día de Muertos is presented as its own tradition, never as Halloween.
+---
 
-## Quick start
+## 🌍 WonderMap – Explore Global Celebrations
+
+WonderMap introduces children to different cultures and traditions through interactive destinations.
+
+### Featured Destinations
+
+- 🇬🇧 London – United Kingdom
+- 🇮🇪 Dublin – Ireland
+- 🇺🇸 Salem – United States
+- 🇲🇽 Mexico – Día de Muertos
+- 🇯🇵 Tokyo – Japan
+
+Each destination includes:
+
+- Dedicated procedural 3D environments.
+- Ambient sounds and interactive objects.
+- Fictional local characters.
+- Educational activities.
+- Sourced cultural facts and documented traditions.
+
+**Important:** Día de Muertos is represented as its own cultural tradition and is not treated as Halloween.
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript |
+| Build Tool | Vite |
+| Styling | Tailwind CSS v4 |
+| 3D Development | Three.js, React Three Fiber, Drei |
+| Animations | Framer Motion, GSAP |
+| Maps | MapLibre GL JS |
+| Routing | React Router |
+| State Management | Zustand |
+| Backend / Cloud | Firebase Authentication, Firestore |
+| Data Storage | LocalStorage / Firestore |
+| Development Assistant | Kiro IDE |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/SELVA-MEENAKSHI-K/Hallowonder.git
+```
+
+**2. Navigate to the project directory**
+
+```bash
+cd Hallowonder
+```
+
+**3. Install dependencies**
+
 ```bash
 npm install
-npm run dev          # http://localhost:5173
 ```
-No configuration is needed. Without Firebase variables the app runs in **Local Demonstration Mode**: everything is saved in your browser (`localStorage`) and nothing leaves the device.
 
-### Scripts
-| Command | Purpose |
+**4. Start the development server**
+
+```bash
+npm run dev
+```
+
+**5. Open the application**
+
+```text
+http://localhost:5173
+```
+
+No Firebase configuration is required for Local Demonstration Mode.
+
+---
+
+## 📜 Available Scripts
+
+| Command | Description |
 |---|---|
-| `npm run dev` | Dev server |
-| `npm run build` | Typecheck + production build |
-| `npm run preview` | Serve the build (`npx vite preview --port 4173`) |
-| `npm run typecheck` | TypeScript only |
-| `npm test` | Unit tests (geo maths, validation, i18n) |
-| `npm run validate:content` | Validates destination JSON (schema, sources, guardrails). Add `-- --online` to check source URLs |
-| `npm run e2e` | Browser smoke test (needs Chrome/Edge + a running preview on :4173). Set `GPU=1` to use the real GPU; software WebGL is very slow with the 3D homepage |
+| `npm run dev` | Start the development server |
+| `npm run build` | Typecheck and create production build |
+| `npm run preview` | Preview the production build |
+| `npm run typecheck` | Run TypeScript checks |
+| `npm test` | Execute unit tests |
+| `npm run validate:content` | Validate destination content |
+| `npm run e2e` | Run browser end-to-end tests |
 
-## Enabling Firebase (optional cloud sync)
-1. Create a Firebase project; enable **Authentication → Anonymous** and **Email/Password**, and create a **Firestore** database.
-2. Copy `.env.example` to `.env.local` and fill in the six `VITE_FIREBASE_*` values (web-app identifiers; never commit real ones).
-3. Deploy `firestore.rules` (each explorer can only read/write `explorers/{their uid}/…`).
-4. Restart `npm run dev`. The nav shows “☁️ Cloud sync”. A grown-up can add an email/password in **Grown-ups corner** so the explorer can return on another device.
+---
 
-The Firebase path is implemented and type-checked but has **not been exercised against a live Firebase project** in this build. Verify it with your own project before relying on it.
+## 🔥 Firebase Configuration (Optional)
 
-## Map data and network use
-* The globe uses Natural Earth 110m country polygons (public domain), shipped locally in `public/data/countries.geojson` (rebuild with `node scripts/prepare-geo.mjs`). It works offline.
-* The flat map layers OpenStreetMap-compatible raster tiles over the same local GeoJSON. If tiles fail or you are offline, a notice appears and the simple country map stays usable. Set `VITE_MAP_TILES_URL` to use your own tile provider; the public OSM tile server has a [usage policy](https://operations.osmfoundation.org/policies/tiles/) that does not suit heavy traffic.
+HALLOWONDER supports optional cloud synchronization through Firebase.
 
-## Adding a new country or festival (no rebuild)
-1. Copy `public/content/destinations/london.json` to `public/content/destinations/<id>.json` and edit it (coordinates must be real; every factual statement needs `sourceIds`; keep fiction in `narrative` and `imaginary`).
-2. Add `"<id>"` to `public/content/destinations/index.json`.
-3. Run `npm run validate:content`.
-4. Optional: a dedicated 3D scene. Create a component in `src/three/environments/` and register its `sceneId` in `registry.tsx`. Without one, a generic autumn scene is used.
+To enable it:
 
-## Project structure
-```
-.kiro/            specs (requirements/design/tasks), steering, hooks
-docs/             Kiro environment assessment
-public/content/   destination JSON (data, not code)
-public/data/      Natural Earth GeoJSON
-scripts/          content validator, geo prep, e2e smoke test
-src/
-  components/     ui + layout
-  content/        modules, characters, kindness, studio, families, festival, fantasy, memory
-  features/
-    wondermap/    map rendering only (globe, MapLibre, calendar)
-    destination/  story engine pieces (labels, sources, activities)
-  modules/        one folder per module page
-  services/       content loader, repository (local/Firestore), audio, firebaseBackend
-  store/          Zustand stores
-  three/          SceneCanvas (fallbacks), props, characters, scenes, environments
-```
+1. Create a Firebase project.
+2. Enable Anonymous and Email/Password Authentication.
+3. Create a Firestore database.
+4. Copy `.env.example` to `.env.local`.
+5. Configure the six `VITE_FIREBASE_*` environment variables.
+6. Deploy the Firestore security rules.
+7. Restart the development server.
 
-## Child safety, privacy and accessibility
-* Nickname + emoji avatar only; grown-up consent checkbox; no chat, comments or public sharing; text fields reject links, emails and phone numbers.
-* Grown-ups corner: privacy summary, download all data, delete everything.
-* Keyboard navigation, skip link, focus rings, labelled 3D regions with text/list alternatives, calm-motion setting plus `prefers-reduced-motion`, sound off by default, no flashing effects.
-* 3D falls back to illustrated 2D when WebGL is missing, fails, or is forced off with `?nogl=1`. `?quality=low|medium|high` overrides the quality tier.
-* This project does **not** claim compliance with COPPA, GDPR-K or any other law. It has not been audited.
+**Note:** Firebase integration is implemented and type-checked but has not yet been verified against a live Firebase project.
 
-  ![Uploading Gemini_Generated_Image_3ksvnx3ksvnx3ksv (3).png…]()
+Without Firebase configuration, the application runs in Local Demonstration Mode using browser `localStorage`.
 
+---
 
-## Languages
-UI strings go through `src/lib/i18n.ts` (English complete, Tamil starter set that falls back to English). Tamil text should be reviewed by a fluent speaker. Story content is English; the data model is ready for per-field translations.
+## 🛡️ Child Safety, Privacy & Accessibility
 
-## Known limitations
-* Tamil covers only a few menu strings.
-* Firebase mode is untested against a live project.
-* 3D assets are procedural and stylised, not photoreal. Sound is synthesised, not recorded music.
-* Heavy 3D pages run slowly in software-rendered browsers; real GPUs are fine.
+HALLOWONDER is designed with child-friendly interactions and privacy-conscious features.
+
+- Nickname and emoji avatar only.
+- Grown-up consent checkbox.
+- No public chat or comments.
+- Text fields reject links, email addresses, and phone numbers.
+- Privacy summary and data download options.
+- Delete-all-data option.
+- Keyboard navigation and focus indicators.
+- Reduced-motion support.
+- Sound disabled by default.
+- 2D fallback when WebGL is unavailable.
+
+**Disclaimer:** This project does not claim compliance with COPPA, GDPR-K, or any other privacy law. It has not undergone a formal compliance audit.
+
+---
+
+## 🌐 Map Data & Network Usage
+
+- Natural Earth 110m country polygons are stored locally.
+- The globe works offline using local GeoJSON data.
+- The flat map uses OpenStreetMap-compatible raster tiles.
+- A fallback notice appears if map tiles are unavailable.
+
+For heavy traffic, configure your own map tile provider using `VITE_MAP_TILES_URL`.
+
+---
+
+## 🌏 Languages
+
+- English – Complete UI translations.
+- Tamil – Starter translations with English fallback.
+
+The content model supports future per-field translations.
+
+---
+
+## ⚠️ Known Limitations
+
+- Tamil translations currently cover only selected interface elements.
+- Firebase cloud mode requires live-project verification.
+- 3D assets are procedural and stylized rather than photorealistic.
+- Audio is synthesized rather than recorded music.
+- Software-rendered browsers may experience slower performance on complex 3D pages.
+
+---
+
+## 🤖 Built with Kiro
+
+Kiro IDE supported the development workflow through structured planning, AI-assisted coding, project instructions, and development automation.
+
+The project explores concepts including:
+
+- Spec-Driven Development
+- Steering
+- Hooks
+- MCP Integration
+- AI-Assisted Coding
+- Agentic Development
+- Kiro Powers
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👩‍💻 Developer
+
+**Selva Meenakshi K**
+
+B.Sc. Computer Science  
+Thiagarajar College of Arts and Science, Madurai
+
+GitHub: [SELVA-MEENAKSHI-K](https://github.com/SELVA-MEENAKSHI-K)
+
+---
+
+<p align="center">
+  🎃 <strong>HALLOWONDER</strong>
+  <br />
+  <em>Making Halloween Happier, One Wonder at a Time!</em>
+</p>
