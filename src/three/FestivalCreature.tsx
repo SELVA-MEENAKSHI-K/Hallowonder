@@ -1,6 +1,7 @@
-import { forwardRef, useMemo, useRef, type ForwardedRef, type MutableRefObject } from 'react';
+import { forwardRef, useEffect, useMemo, useRef, type ForwardedRef, type MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { motionScale } from './common';
 import { festivalAudio } from '@/services/audio/festivalEngine';
 
@@ -107,99 +108,175 @@ interface WingRefs {
   wings: (THREE.Group | null)[];
 }
 
-function Body({ type, body, refs }: { type: FestivalSpecies; body: string; refs: WingRefs }) {
-  const m = festivalMat(body, type === 'ghost' ? 0.32 : 0.16);
-  if (type === 'pumpkin') {
-    return (
-      <>
-        <M g={pumpkinGeo} m={m} s={[0.86, 0.74, 0.8]} />
-        <M g={cyl} m={festivalMat('#5b8f3a')} p={[0.03, 0.82, 0]} s={[0.08, 0.28, 0.08]} r={[0, 0, -0.3]} />
-        <M m={festivalMat('#7ccf55')} p={[0.26, 0.75, 0]} s={[0.24, 0.04, 0.13]} r={[0, 0, -0.35]} />
-      </>
-    );
+/**
+ * Performance note (HappyHaunts Music Festival, T10 optimization pass): the body of every species is a
+ * handful of small static sub-meshes (ears, stems, horns, fangs, the puff's 20-odd leg-sphere instances)
+ * that never move relative to each other or their parent `head` group. Per the approved festival-specific
+ * optimization plan (Option C): bake each sub-mesh's colour into vertex colours and merge them into ONE
+ * static geometry per species, drawn with ONE material (`vertexColors`). This cuts the puff species from
+ * ~28 draw calls down to 1, with zero change to animation, since the merge only ever combines meshes that
+ * already shared one rigid parent transform. Eyes, mouth, arms, feet and wings are never touched here —
+ * they stay individually animated exactly as before.
+ */
+interface BodyPart { geo: THREE.BufferGeometry; color: THREE.Color; p?: V3; s?: V3; r?: V3 }
+
+function partGeo(part: BodyPart): THREE.BufferGeometry {
+  const g = part.geo.clone();
+  const m4 = new THREE.Matrix4();
+  const pos = new THREE.Vector3(...(part.p ?? [0, 0, 0]));
+  const scl = new THREE.Vector3(...(part.s ?? [1, 1, 1]));
+  const rot = new THREE.Euler(...(part.r ?? [0, 0, 0]));
+  m4.compose(pos, new THREE.Quaternion().setFromEuler(rot), scl);
+  g.applyMatrix4(m4);
+  const count = g.attributes.position.count;
+  const col = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) col.set([part.color.r, part.color.g, part.color.b], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
+}
+
+/** Merges same-topology-free parts (mixed geometry types are fine) into one vertex-coloured geometry. */
+function mergeBody(parts: BodyPart[]): THREE.BufferGeometry {
+  const flat = parts.map((part) => {
+    const g = partGeo(part);
+    const indexed = g.index ? g.toNonIndexed() : g;
+    if (indexed !== g) g.dispose();
+    return indexed;
+  });
+  const merged = mergeGeometries(flat, false);
+  flat.forEach((g) => g.dispose());
+  if (!merged) throw new Error('FestivalCreature: body merge failed');
+  return merged;
+}
+
+const colorCache = new Map<string, THREE.Color>();
+const col = (hex: string): THREE.Color => {
+  let c = colorCache.get(hex);
+  if (!c) { c = new THREE.Color(hex); colorCache.set(hex, c); }
+  return c;
+};
+
+const vertexBodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
+const vertexGhostMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, emissiveIntensity: 0.32 });
+const vertexBasicMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+/** Both eyes (4 parts each) baked into one static geometry, scaled as a unit by the blink animation. */
+function buildEyePairGeometry(eyeSize: number): THREE.BufferGeometry {
+  const e = eyeSize;
+  const parts: BodyPart[] = [];
+  for (const i of [-1, 1]) {
+    parts.push({ geo: sphere, color: col('#ffffff'), p: [i * 0.25, 0.08, -0.04], s: [e, e * 1.12, e * 0.55] });
+    parts.push({ geo: sphere, color: col('#1b0a33'), p: [i * 0.25 - i * 0.015, 0.07, -0.04 + e * 0.4], s: [e * 0.66, e * 0.76, e * 0.3] });
+    parts.push({ geo: lowSphere, color: col('#ffffff'), p: [i * 0.25 + 0.04, 0.08 + 0.06, -0.04 + e * 0.7], s: [e * 0.24, e * 0.24, e * 0.24] });
+    parts.push({ geo: lowSphere, color: col('#ffffff'), p: [i * 0.25 - 0.045, 0.08 - 0.05, -0.04 + e * 0.7], s: [e * 0.11, e * 0.11, e * 0.11] });
   }
-  if (type === 'ghost') return <M g={ghostGeo} m={m} s={[0.95, 0.98, 0.9]} />;
+  return mergeBody(parts);
+}
+
+/** Both cheek blushes baked into one static geometry. */
+function buildCheeksGeometry(): THREE.BufferGeometry {
+  const parts: BodyPart[] = [];
+  for (const i of [-1, 1]) parts.push({ geo: lowSphere, color: col('#ff5f8f'), p: [i * 0.43, -0.12, -0.09], s: [0.1, 0.065, 0.03], r: [0, i * 0.55, 0] });
+  return mergeBody(parts);
+}
+
+/** The open-mouth's 2 parts baked into one static geometry (toggled as a unit, so merging loses nothing). */
+function buildMouthOpenGeometry(): THREE.BufferGeometry {
+  return mergeBody([
+    { geo: sphere, color: col('#2c0a35'), s: [0.11, 0.13, 0.05] },
+    { geo: lowSphere, color: col('#ff6d8b'), p: [0, -0.055, 0.032], s: [0.07, 0.045, 0.025] },
+  ]);
+}
+
+/** Builds the merged static-body geometry for one species + its current body colour. Memoised by caller. */
+function buildBodyGeometry(type: FestivalSpecies, body: string): THREE.BufferGeometry {
+  const b = col(body);
+  if (type === 'pumpkin') {
+    return mergeBody([
+      { geo: pumpkinGeo, color: b, s: [0.86, 0.74, 0.8] },
+      { geo: cyl, color: col('#5b8f3a'), p: [0.03, 0.82, 0], s: [0.08, 0.28, 0.08], r: [0, 0, -0.3] },
+      { geo: sphere, color: col('#7ccf55'), p: [0.26, 0.75, 0], s: [0.24, 0.04, 0.13], r: [0, 0, -0.35] },
+    ]);
+  }
+  if (type === 'ghost') return partGeo({ geo: ghostGeo, color: b, s: [0.95, 0.98, 0.9] });
   if (type === 'cat') {
-    return (
-      <>
-        <M m={m} s={[0.74, 0.72, 0.68]} p={[0, 0.05, 0]} />
-        {[-1, 1].map((i) => (
-          <group key={i} position={[i * 0.45, 0.65, 0]} rotation={[0, 0, -i * 0.45]}>
-            <M g={cone} m={m} s={[0.24, 0.45, 0.16]} />
-            <M g={cone} m={festivalMat('#ff8fc0', 0.3)} p={[0, -0.03, 0.08]} s={[0.12, 0.26, 0.08]} />
-          </group>
-        ))}
-        <group position={[0.08, 0.76, 0]} rotation={[0, 0, -0.2]}>
-          <M g={cyl} m={festivalMat('#251a45')} s={[0.55, 0.05, 0.55]} />
-          <M g={cone} m={festivalMat('#251a45')} p={[0, 0.36, 0]} s={[0.32, 0.72, 0.32]} />
-          <M g={torus} m={festivalMat('#ffcb3d', 0.7)} p={[0, 0.1, 0]} s={0.28} r={[Math.PI / 2, 0, 0]} />
-        </group>
-        <M g={capsule} m={m} p={[0.55, -0.35, -0.5]} s={[0.1, 0.22, 0.1]} r={[0.5, 0, -0.9]} />
-      </>
-    );
+    const parts: BodyPart[] = [{ geo: sphere, color: b, p: [0, 0.05, 0], s: [0.74, 0.72, 0.68] }];
+    for (const i of [-1, 1]) {
+      // ears sit in a rotated local frame (group rotation.z = -i*0.45): apply that as part of the bake
+      const er = new THREE.Euler(0, 0, -i * 0.45);
+      const bake = (geo: THREE.BufferGeometry, p: V3, s: V3, color: THREE.Color) => {
+        const g = geo.clone();
+        const m4 = new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(er), new THREE.Vector3(1, 1, 1));
+        g.applyMatrix4(m4);
+        return { geo: g, color, p: [i * 0.45, 0.65, 0] as V3, s } as BodyPart;
+      };
+      parts.push(bake(cone, [0, 0, 0], [0.24, 0.45, 0.16], b));
+      parts.push(bake(cone, [0, -0.03, 0.08], [0.12, 0.26, 0.08], col('#ff8fc0')));
+    }
+    parts.push({ geo: cyl, color: col('#251a45'), p: [0.08, 0.76, 0], s: [0.55, 0.05, 0.55], r: [0, 0, -0.2] });
+    parts.push({ geo: cone, color: col('#251a45'), p: [0.08, 1.12, 0], s: [0.32, 0.72, 0.32], r: [0, 0, -0.2] });
+    parts.push({ geo: torus, color: col('#ffcb3d'), p: [0.08, 0.86, 0], s: [0.28, 0.28, 0.28], r: [Math.PI / 2, 0, -0.2] });
+    parts.push({ geo: capsule, color: b, p: [0.55, -0.35, -0.5], s: [0.1, 0.22, 0.1], r: [0.5, 0, -0.9] });
+    return mergeBody(parts);
   }
   if (type === 'bat') {
-    return (
-      <>
-        <M m={m} s={[0.68, 0.7, 0.62]} />
-        {[-1, 1].map((i) => (
-          <M key={i} g={cone} m={m} p={[i * 0.34, 0.68, 0]} s={[0.18, 0.46, 0.12]} r={[0, 0, -i * 0.4]} />
-        ))}
-        {[-1, 1].map((i) => (
+    const parts: BodyPart[] = [{ geo: sphere, color: b, s: [0.68, 0.7, 0.62] }];
+    for (const i of [-1, 1]) parts.push({ geo: cone, color: b, p: [i * 0.34, 0.68, 0], s: [0.18, 0.46, 0.12], r: [0, 0, -i * 0.4] });
+    for (const i of [-1, 1]) parts.push({ geo: cone, color: col('#ffffff'), p: [i * 0.09, -0.27, 0.6], s: [0.04, 0.1, 0.03], r: [Math.PI, 0, 0] });
+    // the bat's wings are independently animated (rotation.y), so they stay as their own group below, not merged here
+    return mergeBody(parts);
+  }
+  if (type === 'sprout') {
+    const parts: BodyPart[] = [{ geo: sphere, color: b, s: [0.72, 0.84, 0.66] }];
+    for (const i of [-1, 1]) parts.push({ geo: cone, color: col('#ffd35c'), p: [i * 0.4, 0.82, 0], s: [0.13, 0.4, 0.13], r: [0, 0, -i * 0.45] });
+    parts.push({ geo: sphere, color: col('#c9ffb0'), p: [0, -0.38, 0.4], s: [0.4, 0.3, 0.3] });
+    for (const p of [[-0.45, 0.3, 0.45], [0.5, -0.1, 0.42], [0.38, 0.5, 0.42]] as const) {
+      parts.push({ geo: lowSphere, color: col('#38a653'), p: [p[0], p[1], p[2]], s: [0.09, 0.09, 0.09] });
+    }
+    return mergeBody(parts);
+  }
+  if (type === 'mummy') {
+    const parts: BodyPart[] = [{ geo: sphere, color: b, s: [0.7, 0.8, 0.65] }];
+    for (const [y, r, t] of [[0.56, 0.5, 0.18], [-0.02, 0.7, -0.14], [-0.34, 0.65, 0.16], [-0.57, 0.5, -0.1]] as const) {
+      parts.push({ geo: torus, color: col('#cbb98e'), p: [0, y, 0], s: [r, r * 0.93, 0.42], r: [Math.PI / 2 + t, t * 0.5, 0] });
+    }
+    return mergeBody(parts);
+  }
+  // puff (spider-like): 26 leg-sphere instances + the body sphere + the 2 antenna assemblies' static parts
+  const parts: BodyPart[] = [{ geo: sphere, color: b, s: [0.7, 0.7, 0.7] }];
+  for (let i = 0; i < 26; i++) {
+    const y = 1 - (i / 25) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const a = i * 2.4;
+    const z = Math.sin(a) * r;
+    if (z > 0.4 && y < 0.6) continue;
+    parts.push({ geo: lowSphere, color: b, p: [Math.cos(a) * r * 0.62, y * 0.62, z * 0.62], s: [0.22, 0.22, 0.22] });
+  }
+  for (const i of [-1, 1]) {
+    parts.push({ geo: cyl, color: col('#ffd1e8'), p: [i * 0.28, 0.78, 0], s: [0.025, 0.4, 0.025], r: [0, 0, -i * 0.35] });
+    // the antenna tip sits at local +0.25 along the rotated stalk; precompute its world-ish offset the same way the group did
+    const tipOffset = new THREE.Vector3(0, 0.25, 0).applyEuler(new THREE.Euler(0, 0, -i * 0.35));
+    parts.push({ geo: lowSphere, color: col('#fff27a'), p: [i * 0.28 + tipOffset.x, 0.78 + tipOffset.y, tipOffset.z], s: [0.1, 0.1, 0.1] });
+  }
+  return mergeBody(parts);
+}
+
+/** The merged static body mesh for one creature. Bat also renders its independently-animated wings (unmerged). */
+function Body({ type, body, refs }: { type: FestivalSpecies; body: string; refs: WingRefs }) {
+  const geo = useMemo(() => buildBodyGeometry(type, body), [type, body]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const mat = type === 'ghost' ? vertexGhostMat : vertexBodyMat;
+  return (
+    <>
+      <mesh geometry={geo} material={mat} />
+      {type === 'bat' &&
+        [-1, 1].map((i) => (
           <group key={'w' + i} ref={(el) => { refs.wings[i < 0 ? 0 : 1] = el; }} position={[i * 0.5, 0.1, -0.2]}>
             {([[0.45, 0.14, 0.46, 0.28], [0.9, 0.06, 0.34, 0.22], [1.22, -0.06, 0.24, 0.15]] as const).map(([x, y, w, h], k) => (
               <M key={k} m={festivalMat('#6b37c9', 0.3)} p={[i * x, y, 0]} s={[w, h, 0.04]} r={[0, 0, i * (0.2 - k * 0.25)]} />
             ))}
           </group>
         ))}
-        {[-1, 1].map((i) => (
-          <M key={'f' + i} g={cone} m={basic('#ffffff')} p={[i * 0.09, -0.27, 0.6]} s={[0.04, 0.1, 0.03]} r={[Math.PI, 0, 0]} />
-        ))}
-      </>
-    );
-  }
-  if (type === 'sprout') {
-    return (
-      <>
-        <M m={m} s={[0.72, 0.84, 0.66]} />
-        {[-1, 1].map((i) => (
-          <M key={i} g={cone} m={festivalMat('#ffd35c', 0.35)} p={[i * 0.4, 0.82, 0]} s={[0.13, 0.4, 0.13]} r={[0, 0, -i * 0.45]} />
-        ))}
-        <M m={festivalMat('#c9ffb0', 0.15)} p={[0, -0.38, 0.4]} s={[0.4, 0.3, 0.3]} />
-        {([[-0.45, 0.3, 0.45], [0.5, -0.1, 0.42], [0.38, 0.5, 0.42]] as const).map((p, i) => (
-          <M key={i} g={lowSphere} m={festivalMat('#38a653')} p={p as V3} s={0.09} />
-        ))}
-      </>
-    );
-  }
-  if (type === 'mummy') {
-    return (
-      <>
-        <M m={m} s={[0.7, 0.8, 0.65]} />
-        {([[0.56, 0.5, 0.18], [-0.02, 0.7, -0.14], [-0.34, 0.65, 0.16], [-0.57, 0.5, -0.1]] as const).map(([y, r, t], i) => (
-          <M key={i} g={torus} m={festivalMat('#cbb98e')} p={[0, y, 0]} s={[r, r * 0.93, 0.42]} r={[Math.PI / 2 + t, t * 0.5, 0]} />
-        ))}
-      </>
-    );
-  }
-  // puff (spider-like)
-  return (
-    <>
-      <M m={m} s={0.7} />
-      {Array.from({ length: 26 }, (_, i) => {
-        const y = 1 - (i / 25) * 2;
-        const r = Math.sqrt(1 - y * y);
-        const a = i * 2.4;
-        const z = Math.sin(a) * r;
-        if (z > 0.4 && y < 0.6) return null;
-        return <M key={i} g={lowSphere} m={m} p={[Math.cos(a) * r * 0.62, y * 0.62, z * 0.62]} s={0.22} />;
-      })}
-      {[-1, 1].map((i) => (
-        <group key={i} position={[i * 0.28, 0.78, 0]} rotation={[0, 0, -i * 0.35]}>
-          <M g={cyl} m={festivalMat('#ffd1e8')} s={[0.025, 0.4, 0.025]} />
-          <M g={lowSphere} m={festivalMat('#fff27a', 1.6)} p={[0, 0.25, 0]} s={0.1} />
-        </group>
-      ))}
     </>
   );
 }
@@ -359,6 +436,10 @@ export const FestivalCreature = forwardRef<THREE.Group, FestivalCreatureProps>(f
 
   const limb = festivalMat(sp.limb === sp.body ? body : sp.limb);
   const e = sp.eye;
+  const eyeGeo = useMemo(() => buildEyePairGeometry(e), [e]);
+  const cheekGeo = useMemo(() => buildCheeksGeometry(), []);
+  const mouthOpenGeo = useMemo(() => buildMouthOpenGeometry(), []);
+  useEffect(() => () => { eyeGeo.dispose(); cheekGeo.dispose(); mouthOpenGeo.dispose(); }, [eyeGeo, cheekGeo, mouthOpenGeo]);
   return (
     <group
       ref={(el) => setForwardedRef(ref, root, el)}
@@ -381,22 +462,12 @@ export const FestivalCreature = forwardRef<THREE.Group, FestivalCreatureProps>(f
               <Body type={type} body={body} refs={refs} />
               <group position={[0, fy, fz]}>
                 <group ref={eyes}>
-                  {[-1, 1].map((i) => (
-                    <group key={i} position={[i * 0.25, 0.08, -0.04]}>
-                      <M m={festivalMat('#ffffff', 0.5, 0.25)} s={[e, e * 1.12, e * 0.55]} />
-                      <M m={festivalMat('#1b0a33', 0.1, 0.1)} p={[-i * 0.015, -0.01, e * 0.4]} s={[e * 0.66, e * 0.76, e * 0.3]} />
-                      <M g={lowSphere} m={basic('#ffffff')} p={[0.04, 0.06, e * 0.7]} s={e * 0.24} />
-                      <M g={lowSphere} m={basic('#ffffff')} p={[-0.045, -0.05, e * 0.7]} s={e * 0.11} />
-                    </group>
-                  ))}
+                  <mesh geometry={eyeGeo} material={vertexBasicMat} />
                 </group>
-                {[-1, 1].map((i) => (
-                  <M key={'c' + i} g={lowSphere} m={festivalMat('#ff5f8f', 0.55)} p={[i * 0.43, -0.12, -0.09]} s={[0.1, 0.065, 0.03]} r={[0, i * 0.55, 0]} />
-                ))}
+                <mesh geometry={cheekGeo} material={vertexBodyMat} />
                 <mesh ref={mouthShut} geometry={smile} material={basic('#33103f')} position={[0, -0.14, 0.055]} rotation={[0, 0, Math.PI]} scale={[0.12, 0.09, 0.08]} />
                 <group ref={mouthOpen} position={[0, -0.2, 0.045]} visible={false}>
-                  <M m={basic('#2c0a35')} s={[0.11, 0.13, 0.05]} />
-                  <M g={lowSphere} m={basic('#ff6d8b')} p={[0, -0.055, 0.032]} s={[0.07, 0.045, 0.025]} />
+                  <mesh geometry={mouthOpenGeo} material={vertexBasicMat} />
                 </group>
               </group>
             </group>
