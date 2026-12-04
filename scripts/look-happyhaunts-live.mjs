@@ -35,6 +35,10 @@ try {
   await page.waitForTimeout(4000);
   await page.screenshot({ path: '.logs/happyhaunts-live/garden-area.png' });
 
+  await page.getByTestId('area-singing').click();
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: '.logs/happyhaunts-live/singing-area.png' });
+
   // mobile check
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(1500);
